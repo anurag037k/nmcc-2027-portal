@@ -1,138 +1,1405 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Vidhiora Constitutional Law Grand Test</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>National Moot Court Competition (NMCC) – First Edition | 2027 | VIDHIORA × LEGEX LEO</title>
+  <meta name="description" content="Official portal for the National Moot Court Competition (NMCC) – First Edition | 2027, jointly organised by VIDHIORA and LEGEX LEO. Where Advocacy Meets Justice." />
 
-    <!-- Proctoring Dependencies -->
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs" crossorigin="anonymous"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd" crossorigin="anonymous"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: { extend: { colors: { navy: '#0b1120', panel: '#1e293b', gold: '#fbbf24', danger: '#ef4444' } } }
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F3',
+            cream: '#F4EFE6',
+            parchment: '#E4DACB',
+            burgundy: '#5B1325',
+            burgundyDark: '#420C1A',
+            charcoal: '#1E1E24',
+            gold: '#B08D57',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            editorial: '0 10px 30px -10px rgba(30, 30, 36, 0.08)',
+            card: '0 4px 20px -2px rgba(91, 19, 37, 0.06)',
+          }
         }
-    </script>
-    <link rel="stylesheet" href="style.css">
+      }
+    };
+  </script>
+
+  <style>
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: #FAF8F3;
+      color: #1E1E24;
+    }
+    @media screen and (max-width: 768px) {
+      input, select, textarea {
+        font-size: 16px !important;
+      }
+    }
+    .gold-rule {
+      background: linear-gradient(90deg, transparent, #B08D57, transparent);
+      height: 1px;
+    }
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: #F4EFE6;
+    }
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: #B08D57;
+      border-radius: 3px;
+    }
+  </style>
 </head>
-<body class="bg-navy text-gray-200 h-screen w-screen overflow-hidden font-sans select-none" oncontextmenu="return false;">
+<body class="font-sans antialiased bg-ivory text-charcoal pb-20 md:pb-0">
 
-    <!-- Camera Request Screen -->
-    <div id="camera-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy px-4">
-        <div class="bg-panel p-6 sm:p-8 rounded-lg shadow-lg text-center max-w-md w-full">
-            <h2 class="text-xl sm:text-2xl font-bold text-white mb-2">Camera Access Required</h2>
-            <p class="text-gray-400 text-sm mb-6">This is a proctored examination. You must grant camera permissions to proceed.</p>
-            <button id="request-cam-btn" class="bg-gold text-navy px-6 py-3 rounded font-bold hover:bg-yellow-500 w-full mb-4 text-sm">Grant Camera Permission</button>
-            <div id="camera-loading" class="text-gold font-semibold text-sm hidden">Requesting camera access...</div>
-            <div id="camera-error" class="hidden text-red-400 font-semibold text-sm mt-2">Permission Denied. Please enable camera access.</div>
-            <video id="proctor-video" autoplay muted class="hidden mt-4 rounded border border-gray-600 w-full h-40 sm:h-48 object-cover"></video>
-            <button id="proceed-to-login" class="hidden mt-6 bg-green-600 text-white px-6 py-2.5 rounded font-bold w-full hover:bg-green-500 text-sm">Proceed to Login →</button>
+  <!-- =========================================================================
+       CENTRALIZED EDITABLE CONFIGURATION BLOCK (PORTAL_CONFIG)
+       Overridden dynamically when Admin saves public edits in the backend.
+       ========================================================================= -->
+  <script>
+    const PORTAL_CONFIG = {
+      apiUrl: "https://nmcc-2027-portal.onrender.com",
+
+      captions: {
+        announcementBar: "REGISTRATIONS OPEN — FIRST EDITION | NATIONAL MOOT COURT COMPETITION 2027 • LIMITED EARLY BIRD SLOTS",
+        heroBadge: "FIRST EDITION • NATIONAL LEVEL VIRTUAL & ORAL ROUNDS",
+        heroTitle: "National Moot Court Competition (NMCC) – 2027",
+        tagline: "Where Advocacy Meets Justice.",
+        heroDescription: "A premier national forum fostering rigorous constitutional & commercial legal research, persuasive oral advocacy, and judicial temperament among law students across India.",
+        aboutHeading: "About the Competition",
+        aboutParagraph1: "The National Moot Court Competition (NMCC) – First Edition | 2027 is conceived as an intellectually demanding flagship moot court tournament designed to bridge doctrinal scholarship with courtroom strategy.",
+        aboutParagraph2: "Jointly convened by VIDHIORA and LEGEX LEO, the competition brings together distinguished practitioners, academicians, and aspiring counsel to deliberate on contemporary questions of law in a structured, transparent, and merit-driven environment.",
+        vidhioraTitle: "VIDHIORA",
+        vidhioraSubtitle: "Co-Organising Legal Initiative",
+        vidhioraBio: "VIDHIORA is a youth-led legal research, policy, and advocacy collective committed to democratising practical legal education, mooting excellence, and scholarly discourse across Indian law schools.",
+        legexTitle: "LEGEX LEO",
+        legexSubtitle: "Co-Organising Legal Platform",
+        legexBio: "LEGEX LEO is a dynamic legal knowledge and professional development platform dedicated to empowering law students and young legal professionals through competitions, publications, and mentorship.",
+        formHeading: "Official Team Registration",
+        formSubtitle: "Complete all five parts accurately. Registrations are strictly on a first-come, first-served basis subject to payment verification.",
+        qrCaption: "Scan via any UPI App (GPay, PhonePe, Paytm, BHIM) or use the official Razorpay link above.",
+        confirmModalTitle: "Registration Submitted Successfully",
+        confirmModalSubtitle: "Your application has been logged in the NMCC 2027 Registry.",
+        confirmModalMessage: "Our verification desk will validate your UTR / Transaction Reference within 24–48 working hours. Save your Registration ID below to track live verification status anytime.",
+        footerTagline: "National Moot Court Competition (NMCC) – First Edition | 2027 • Jointly Organised by VIDHIORA & LEGEX LEO",
+        footerCopyright: "© 2027 VIDHIORA × LEGEX LEO. All Rights Reserved."
+      },
+
+      logos: {
+        nmccLogoUrl: "",
+        vidhioraLogoUrl: "",
+        legexLogoUrl: ""
+      },
+
+      resources: {
+        propositionUrl: "#schedule",
+        propositionLabel: "Releases 19 Feb 2027",
+        brochureUrl: "#rules",
+        brochureLabel: "Official Rulebook Below"
+      },
+
+      tiers: [
+        {
+          id: "early_bird",
+          name: "Early Bird",
+          capacity: 10,
+          fee: 1000,
+          feeFormatted: "₹1,000",
+          razorpayLink: "https://razorpay.me/@legexleo?amount=LaORF0cOqXzXsYKdgu1fsg%3D%3D",
+          qrImage: "qr-1000.jpeg",
+          badge: "Tier 1 • Limited to First 10 Teams"
+        },
+        {
+          id: "regular",
+          name: "Regular",
+          capacity: 40,
+          fee: 1200,
+          feeFormatted: "₹1,200",
+          razorpayLink: "https://razorpay.me/@legexleo?amount=zL3j3nqKMdEMEPVsRw7POQ%3D%3D",
+          qrImage: "qr-1200.jpeg",
+          badge: "Tier 2 • Next 40 Teams"
+        },
+        {
+          id: "last_slot",
+          name: "Last Slot",
+          capacity: 15,
+          fee: 1400,
+          feeFormatted: "₹1,400",
+          razorpayLink: "https://razorpay.me/@legexleo?amount=yy%2BqJZsfBOZwRwfdQ74h4A%3D%3D",
+          qrImage: "qr-1400.jpeg",
+          badge: "Tier 3 • Final 15 Slots"
+        }
+      ],
+
+      upi: {
+        upiId: "Pay Through Razorpay Link Above",
+        payeeName: "VIDHIORA X LEGEX LEO"
+      },
+
+      dates: [
+        { label: "Official Announcement", date: "2 December 2026", note: "Release of Competition Notification" },
+        { label: "Registrations Open", date: "2 December 2026", note: "Online Portal Commences" },
+        { label: "Early Bird Window Closes", date: "7 January 2027", note: "Or upon filling first 10 slots" },
+        { label: "Regular Registration Closes", date: "12 February 2027", note: "Or upon filling 40 regular slots" },
+        { label: "Last Slot Registration Closes", date: "18 February 2027", note: "Final deadline for team registration" },
+        { label: "Moot Proposition Release", date: "19 February 2027", note: "Official problem & clarifications open" },
+        { label: "Memorial Submission Due", date: "20 February 2027", note: "Soft copy submission by 11:59 PM IST" },
+        { label: "Oral Rounds & Competition", date: "27 – 28 February 2027", note: "Prelims, Quarters, Semis & Finals" },
+        { label: "Valedictory & Results", date: "3 March 2027", note: "Announcement of Winners & Awards" }
+      ],
+
+      contact: {
+        email1: "vidhiora.official@gmail.com",
+        email2: "me.pragati.01@gmail.com",
+        phone: "+91 76449 35111",
+        whatsapp: "https://wa.me/917644935111?text=Hello%20NMCC%202027%20Organising%20Committee%2C%20I%20have%20a%20query.",
+        instagram: "https://instagram.com",
+        linkedin: "https://linkedin.com"
+      }
+    };
+  </script>
+
+  <!-- TOP ANNOUNCEMENT BAR -->
+  <div class="bg-burgundyDark text-ivory text-xs tracking-wider uppercase py-2.5 px-4 text-center border-b border-gold/30">
+    <span id="cfg-announcement" class="font-medium"></span>
+  </div>
+
+  <!-- STICKY HEADER -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-parchment shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 min-w-0">
+        <img id="cfg-nmcc-logo" src="" alt="NMCC 2027 Logo" class="hidden h-10 w-auto object-contain" />
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-serif font-bold text-xl sm:text-2xl text-burgundy tracking-tight leading-none">NMCC 2027</span>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-widest px-2 py-0.5 bg-cream border border-gold/40 text-burgundy rounded">1st Edition</span>
+          </div>
+          <p class="text-[11px] sm:text-xs text-charcoal/70 tracking-wide truncate">VIDHIORA × LEGEX LEO</p>
         </div>
-    </div>
+      </a>
 
-    <!-- Login Form -->
-    <div id="login-screen" class="hidden fixed inset-0 z-40 flex flex-col items-center justify-center bg-navy px-4">
-        <div class="bg-panel border border-gray-700/60 p-6 sm:p-8 rounded-xl shadow-2xl max-w-md w-full backdrop-blur-sm">
-            <h2 class="text-xl sm:text-2xl font-bold text-white mb-6 text-center">Vidhiora Grand Test</h2>
-            <div class="space-y-4">
+      <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-charcoal/85">
+        <a href="#about" class="hover:text-burgundy transition">About</a>
+        <a href="#eligibility" class="hover:text-burgundy transition">Eligibility &amp; Team</a>
+        <a href="#rules" class="hover:text-burgundy transition">Rules</a>
+        <a href="#schedule" class="hover:text-burgundy transition">Important Dates</a>
+        <a href="#faqs" class="hover:text-burgundy transition">FAQs</a>
+        <a href="#register" class="bg-burgundy hover:bg-burgundyDark text-ivory px-5 py-2.5 rounded-md font-semibold shadow-sm transition">
+          Register Team
+        </a>
+      </nav>
+
+      <button id="mobile-menu-btn" type="button" aria-label="Open Navigation Menu" class="lg:hidden p-2 rounded-md border border-parchment bg-cream text-burgundy hover:bg-parchment/50">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- MOBILE NAVIGATION DRAWER -->
+  <div id="mobile-drawer" class="fixed inset-0 z-50 hidden">
+    <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-charcoal/50 backdrop-blur-xs"></div>
+    <div class="fixed right-0 top-0 bottom-0 w-72 max-w-[85vw] bg-ivory border-l border-parchment shadow-2xl p-6 flex flex-col justify-between">
+      <div>
+        <div class="flex items-center justify-between pb-4 border-b border-parchment">
+          <span class="font-serif font-bold text-xl text-burgundy">NMCC 2027</span>
+          <button id="mobile-drawer-close" type="button" aria-label="Close Menu" class="p-1.5 rounded-md text-charcoal/70 hover:text-burgundy">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <nav class="mt-6 flex flex-col space-y-4 text-base font-medium">
+          <a href="#about" class="mobile-nav-link py-1 text-charcoal hover:text-burgundy">About Competition</a>
+          <a href="#organisers" class="mobile-nav-link py-1 text-charcoal hover:text-burgundy">Organisers</a>
+          <a href="#eligibility" class="mobile-nav-link py-1 text-charcoal hover:text-burgundy">Eligibility &amp; Team</a>
+          <a href="#rules" class="mobile-nav-link py-1 text-charcoal hover:text-burgundy">Official Rules (11)</a>
+          <a href="#schedule" class="mobile-nav-link py-1 text-charcoal hover:text-burgundy">Important Dates</a>
+          <a href="#faqs" class="mobile-nav-link py-1 text-charcoal hover:text-burgundy">FAQs</a>
+          <a href="#register" class="mobile-nav-link mt-2 bg-burgundy text-ivory text-center py-3 rounded-md font-semibold">Register Now</a>
+        </nav>
+      </div>
+      <div class="pt-4 border-t border-parchment text-xs text-charcoal/70 space-y-1">
+        <p class="font-semibold text-burgundy">VIDHIORA × LEGEX LEO</p>
+        <p id="drawer-phone"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <section id="top" class="relative pt-10 pb-16 sm:pt-16 sm:pb-24 border-b border-parchment bg-gradient-to-b from-cream/70 via-ivory to-ivory">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cream border border-gold/50 text-burgundy text-xs font-semibold tracking-wider uppercase">
+            <span class="w-2 h-2 rounded-full bg-burgundy animate-pulse"></span>
+            <span id="cfg-hero-badge"></span>
+          </div>
+
+          <div class="space-y-3">
+            <p class="text-xs sm:text-sm font-semibold uppercase tracking-[0.2em] text-gold">
+              VIDHIORA &amp; LEGEX LEO PRESENT
+            </p>
+            <h1 id="cfg-hero-title" class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-charcoal leading-[1.1] tracking-tight"></h1>
+            <p id="cfg-tagline" class="font-serif italic text-2xl sm:text-3xl text-burgundy font-medium"></p>
+          </div>
+
+          <p id="cfg-hero-desc" class="text-base sm:text-lg text-charcoal/80 leading-relaxed max-w-2xl"></p>
+
+          <div class="flex flex-wrap items-center gap-3.5 pt-1">
+            <a href="#register" id="hero-register-btn" class="w-full sm:w-auto text-center bg-burgundy hover:bg-burgundyDark text-ivory font-semibold px-7 py-3.5 rounded-md shadow-md transition">
+              Proceed to Team Registration
+            </a>
+            <a id="cfg-proposition-btn" href="#schedule" class="w-full sm:w-auto text-center bg-cream hover:bg-parchment/60 text-charcoal border border-parchment font-semibold px-6 py-3.5 rounded-md transition flex items-center justify-center gap-2">
+              <span>Moot Proposition</span>
+              <span id="cfg-proposition-badge" class="text-xs px-2 py-0.5 rounded bg-ivory border border-gold/40 text-burgundy font-medium"></span>
+            </a>
+          </div>
+
+          <!-- Live Registration ID Status Checker -->
+          <div class="mt-8 p-5 sm:p-6 rounded-xl bg-cream border border-parchment shadow-card">
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-serif text-xl font-bold text-charcoal">Live Application &amp; Payment Status Checker</h2>
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-gold">Instant Lookup</span>
+            </div>
+            <p class="text-xs sm:text-sm text-charcoal/75 mb-4">
+              Enter your assigned Registration ID (e.g., <span class="font-mono font-semibold text-burgundy">NMCC27-001</span>) to verify payment approval status.
+            </p>
+            <form id="status-checker-form" class="flex flex-col sm:flex-row gap-2.5">
+              <input
+                type="text"
+                id="status-reg-id"
+                placeholder="Enter Registration ID (e.g. NMCC27-001)"
+                required
+                class="flex-1 px-4 py-3 rounded-md bg-ivory border border-parchment text-charcoal placeholder:text-charcoal/45 focus:outline-none focus:border-burgundy uppercase font-mono text-sm"
+              />
+              <button type="submit" id="status-check-btn" class="px-6 py-3 rounded-md bg-charcoal hover:bg-burgundy text-ivory font-semibold text-sm transition shrink-0">
+                Check Status
+              </button>
+            </form>
+            <div id="status-result-box" class="hidden mt-4 p-4 rounded-lg bg-ivory border border-parchment text-sm"></div>
+          </div>
+        </div>
+
+        <!-- Live Fee & Slot Allocation Card -->
+        <div class="lg:col-span-5">
+          <div class="rounded-2xl bg-ivory border-2 border-gold/40 shadow-editorial overflow-hidden">
+            <div class="bg-burgundy text-ivory px-6 py-4 flex items-center justify-between">
+              <div>
+                <p class="text-[11px] uppercase tracking-widest text-gold font-semibold">Live Registry Telemetry</p>
+                <h2 class="font-serif text-2xl font-bold">Fee &amp; Slot Allocation</h2>
+              </div>
+              <span id="live-reg-status-pill" class="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900">
+                OPEN
+              </span>
+            </div>
+
+            <div class="p-6 space-y-5">
+              <div class="p-4 rounded-xl bg-cream border border-gold/40 flex items-center justify-between gap-4">
                 <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">Full Name</label>
-                    <input type="text" id="candidate-name" placeholder="Enter your full name" class="w-full px-4 py-2.5 bg-navy border border-gray-600 rounded-lg text-white focus:border-gold text-sm">
+                  <span class="text-xs font-semibold uppercase tracking-wider text-burgundy">Active Registration Tier</span>
+                  <div id="active-tier-name" class="font-serif text-2xl sm:text-3xl font-bold text-charcoal mt-0.5">Early Bird</div>
+                  <p id="active-tier-remaining" class="text-xs text-charcoal/75 mt-1">Calculating live slots...</p>
                 </div>
-                <div>
-                    <label class="block text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1">University Name</label>
-                    <input type="text" id="candidate-university" placeholder="Enter your university name" class="w-full px-4 py-2.5 bg-navy border border-gray-600 rounded-lg text-white focus:border-gold text-sm">
+                <div class="text-right">
+                  <span class="text-xs uppercase tracking-wider text-charcoal/60 block">Team Fee</span>
+                  <span id="active-tier-fee" class="font-serif text-3xl sm:text-4xl font-bold text-burgundy">₹1,000</span>
+                  <span class="block text-[11px] text-charcoal/60">per 3-member team</span>
                 </div>
-                <button id="start-exam-btn" class="w-full bg-gold text-navy py-3 rounded-lg font-bold hover:bg-yellow-400 transition-all text-sm shadow-lg">Start Examination</button>
+              </div>
+
+              <div class="space-y-3" id="tier-list-container"></div>
+
+              <div class="pt-2 border-t border-parchment flex items-center justify-between text-xs text-charcoal/70">
+                <span>Total Active Teams Registered:</span>
+                <span id="total-registered-count" class="font-bold text-charcoal">0 / 65</span>
+              </div>
+
+              <a href="#register" id="card-register-cta" class="block w-full text-center bg-burgundy hover:bg-burgundyDark text-ivory font-semibold py-3.5 rounded-lg transition shadow-sm">
+                Lock Current Tier Slot →
+              </a>
             </div>
-            <div class="mt-6 text-center text-xs sm:text-sm text-gray-500">
-                <a href="admin.html" target="_blank" class="hover:text-gold transition-colors">Admin Panel Access →</a>
-            </div>
+          </div>
         </div>
+
+      </div>
     </div>
+  </section>
 
-    <!-- Exam Interface -->
-    <div id="exam-screen" class="hidden flex flex-col h-screen w-screen overflow-hidden">
-        <header class="bg-panel border-b border-gray-700 h-auto md:h-16 flex flex-col md:flex-row items-center justify-between px-4 md:px-6 py-2.5 shrink-0 gap-2">
-            <div class="flex items-center justify-between md:justify-start gap-4 w-full md:w-auto">
-                <div class="flex items-center gap-2">
-                    <div class="w-3 h-3 bg-gold rounded-full shrink-0"></div>
-                    <h1 class="text-sm md:text-lg font-bold text-white truncate max-w-[200px] sm:max-w-none">Vidhiora Constitutional Law Grand Test</h1>
-                </div>
-                <span class="text-[11px] md:text-xs border border-gray-600 px-2 py-1 rounded text-gray-400 shrink-0">ROLL: <span id="display-roll"></span></span>
+  <!-- ABOUT, ORGANISERS & ELIGIBILITY -->
+  <section id="about" class="py-16 sm:py-20 border-b border-parchment">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+
+      <div class="max-w-3xl mx-auto text-center space-y-4">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Inaugural Edition</span>
+        <h2 id="cfg-about-heading" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal"></h2>
+        <div class="gold-rule w-24 mx-auto my-3"></div>
+        <p id="cfg-about-p1" class="text-base sm:text-lg text-charcoal/85 leading-relaxed"></p>
+        <p id="cfg-about-p2" class="text-base text-charcoal/75 leading-relaxed"></p>
+      </div>
+
+      <div id="organisers" class="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        <div class="p-6 sm:p-8 rounded-2xl bg-cream border border-parchment shadow-card space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span id="cfg-vidhiora-sub" class="text-xs font-semibold uppercase tracking-wider text-gold"></span>
+              <h3 id="cfg-vidhiora-title" class="font-serif text-2xl sm:text-3xl font-bold text-burgundy"></h3>
             </div>
-            <div class="flex items-center justify-between md:justify-end gap-2 sm:gap-4 w-full md:w-auto text-xs md:text-sm">
-                <div class="flex items-center gap-1.5 border border-danger text-danger px-2.5 py-1 rounded-full bg-danger/10 font-semibold">
-                    <span>⚠️</span> <span id="warning-count">0/3</span>
-                </div>
-                <div class="flex items-center gap-1.5 border border-gold text-gold px-3 py-1 rounded-full bg-gold/10 font-mono font-bold tracking-wider">
-                    ⏱ <span id="timer-display">02:00:00</span>
-                </div>
-                <button id="submit-exam-btn" class="bg-danger text-white px-3 md:px-4 py-1.5 rounded font-bold hover:bg-red-600 transition-colors text-xs md:text-sm">Submit</button>
-            </div>
-        </header>
-
-        <div class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
-            <div class="flex-1 flex flex-col p-4 md:p-6 overflow-y-auto custom-scrollbar">
-                <div class="flex flex-wrap justify-between items-center mb-4 md:mb-6 gap-2">
-                    <div class="text-gold text-xs md:text-sm font-semibold border border-gold/30 px-3 py-1 rounded-full bg-gold/5" id="question-category">Fundamental Rights</div>
-                    <div class="text-gray-400 text-xs md:text-sm">Question <span id="q-current-num" class="font-bold text-white">1</span></div>
-                    <div class="flex gap-2">
-                        <button id="mark-review-btn" class="border border-gray-500 px-2.5 py-1 rounded text-xs md:text-sm hover:bg-gray-700 transition-colors">📌 Mark for Review</button>
-                        <button id="clear-option-btn" class="border border-gray-500 px-2.5 py-1 rounded text-xs md:text-sm hover:bg-gray-700 transition-colors">Clear Option</button>
-                    </div>
-                </div>
-                
-                <div id="question-text" class="text-sm md:text-lg text-white mb-6 md:mb-8 leading-relaxed font-medium">Loading...</div>
-                <div id="options-container" class="flex flex-col gap-3 md:gap-4 mb-auto"></div>
-
-                <div class="mt-6 md:mt-8 pt-4 border-t border-gray-700 flex justify-between gap-3">
-                    <button id="prev-btn" class="bg-panel border border-gray-600 px-4 md:px-6 py-2 rounded font-semibold hover:bg-gray-700 disabled:opacity-50 text-white text-xs md:text-sm">❮ Previous</button>
-                    <button id="next-btn" class="bg-gold text-navy px-6 md:px-8 py-2 rounded font-bold hover:bg-yellow-500 text-xs md:text-sm">Save & Next ❯</button>
-                </div>
-            </div>
-
-            <aside class="w-full md:w-80 bg-panel border-t md:border-t-0 md:border-l border-gray-700 flex flex-col shrink-0 max-h-[35vh] md:max-h-full">
-                <div class="p-3 md:p-4 border-b border-gray-700">
-                    <h3 class="font-bold text-white mb-2 md:mb-3 text-xs md:text-sm tracking-wide">QUESTION PALETTE</h3>
-                    <div class="grid grid-cols-2 gap-1.5 md:gap-2 text-[11px] md:text-xs text-gray-300">
-                        <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded bg-green-500 shrink-0"></div> Answered (<span id="count-answered">0</span>)</div>
-                        <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded bg-red-500 shrink-0"></div> Unanswered (<span id="count-unanswered">0</span>)</div>
-                        <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded bg-yellow-500 shrink-0"></div> Marked (<span id="count-marked">0</span>)</div>
-                        <div class="flex items-center gap-1.5"><div class="w-2.5 h-2.5 md:w-3 md:h-3 rounded bg-gray-600 shrink-0"></div> Not Visited (<span id="count-not-visited">0</span>)</div>
-                    </div>
-                </div>
-                <div class="p-3 md:p-4 flex-1 overflow-y-auto custom-scrollbar">
-                    <div id="palette-grid" class="grid grid-cols-5 gap-2"></div>
-                </div>
-            </aside>
+            <img id="cfg-vidhiora-logo" src="" alt="VIDHIORA Logo" class="hidden h-12 w-auto object-contain" />
+          </div>
+          <p id="cfg-vidhiora-bio" class="text-sm sm:text-base text-charcoal/80 leading-relaxed"></p>
         </div>
-    </div>
 
-    <!-- Warning Modal -->
-    <div id="warning-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/80 px-4">
-        <div class="bg-danger text-white p-6 md:p-8 rounded-xl shadow-lg text-center max-w-md w-full">
-            <h2 class="text-2xl md:text-3xl font-bold mb-3 md:mb-4">⚠️ WARNING RECORDED</h2>
-            <p class="text-sm md:text-base mb-4 md:mb-6">Tab switching, exiting fullscreen, or prohibited keystrokes detected. This violation has been logged.</p>
-            <p class="font-bold text-sm md:text-base mb-4 md:mb-6">Violations: <span id="modal-warning-count">0</span>/3</p>
-            <button id="dismiss-warning-btn" class="bg-white text-danger px-6 py-2 rounded font-bold hover:bg-gray-200 text-sm">Return to Exam</button>
+        <div class="p-6 sm:p-8 rounded-2xl bg-cream border border-parchment shadow-card space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <span id="cfg-legex-sub" class="text-xs font-semibold uppercase tracking-wider text-gold"></span>
+              <h3 id="cfg-legex-title" class="font-serif text-2xl sm:text-3xl font-bold text-burgundy"></h3>
+            </div>
+            <img id="cfg-legex-logo" src="" alt="LEGEX LEO Logo" class="hidden h-12 w-auto object-contain" />
+          </div>
+          <p id="cfg-legex-bio" class="text-sm sm:text-base text-charcoal/80 leading-relaxed"></p>
         </div>
-    </div>
+      </div>
 
-    <!-- Result Screen -->
-    <div id="result-screen" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-navy text-white px-4 text-center">
-        <h1 class="text-3xl md:text-4xl font-bold text-gold mb-3 md:mb-4">Exam Submitted Successfully</h1>
-        <p class="text-base md:text-lg text-gray-300 mb-6 md:mb-8">Your responses have been securely logged to MongoDB.</p>
-        <p class="text-sm font-mono text-gold mb-4 bg-panel px-4 py-2 rounded border border-gray-700">Final Score: <span id="final-score">0</span> / <span id="total-score-display">100</span></p>
-        <p class="text-xs md:text-sm text-gray-500">You may now close this window.</p>
-    </div>
+      <div id="eligibility" class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div class="p-6 sm:p-7 rounded-2xl bg-ivory border border-parchment shadow-card space-y-4">
+          <div class="w-10 h-10 rounded-lg bg-burgundy/10 text-burgundy flex items-center justify-center font-serif font-bold text-xl">I</div>
+          <h3 class="font-serif text-2xl font-bold text-charcoal">Competition Format</h3>
+          <ul class="space-y-2.5 text-sm text-charcoal/80">
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span><strong>Mode:</strong> Online / Virtual Oral Rounds (accessible nationwide).</span></li>
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span><strong>Language:</strong> English exclusively for Memorials and Oral Pleadings.</span></li>
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span><strong>Rounds:</strong> Preliminary Rounds, Quarter-Finals, Semi-Finals, and Grand Finale.</span></li>
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span><strong>Awards:</strong> Best Team, Runners-Up, Best Speaker, Best Memorial, and Certificates of Merit/Participation.</span></li>
+          </ul>
+        </div>
 
-    <!-- Core App Script -->
-    <script src="script.js"></script>
+        <div class="p-6 sm:p-7 rounded-2xl bg-ivory border border-parchment shadow-card space-y-4">
+          <div class="w-10 h-10 rounded-lg bg-burgundy/10 text-burgundy flex items-center justify-center font-serif font-bold text-xl">II</div>
+          <h3 class="font-serif text-2xl font-bold text-charcoal">Eligibility Criteria</h3>
+          <ul class="space-y-2.5 text-sm text-charcoal/80">
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span>Open to bona fide undergraduate law students currently enrolled in a <strong>3-Year LL.B.</strong> or <strong>5-Year Integrated LL.B.</strong> programme.</span></li>
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span>Institution must be recognised by the Bar Council of India (BCI) or equivalent national statutory body.</span></li>
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span>Multiple teams from the same university/college are permitted subject to slot availability.</span></li>
+            <li class="flex items-start gap-2"><span class="text-burgundy font-bold">•</span><span>Cross-institutional teams are permitted provided all members meet the LL.B. student criterion.</span></li>
+          </ul>
+        </div>
+
+        <div class="p-6 sm:p-7 rounded-2xl bg-cream border-2 border-gold/40 shadow-card space-y-4">
+          <div class="w-10 h-10 rounded-lg bg-burgundy text-ivory flex items-center justify-center font-serif font-bold text-xl">III</div>
+          <h3 class="font-serif text-2xl font-bold text-charcoal">Mandatory 3-Member Team</h3>
+          <p class="text-xs text-charcoal/70">Every participating team must strictly comprise three (3) members:</p>
+          <div class="space-y-2.5 text-sm">
+            <div class="p-3 rounded-lg bg-ivory border border-parchment">
+              <p class="font-bold text-burgundy">1. Speaker 1 (Team Captain)</p>
+              <p class="text-xs text-charcoal/75">Primary oralist &amp; official point of contact for all registry communications.</p>
+            </div>
+            <div class="p-3 rounded-lg bg-ivory border border-parchment">
+              <p class="font-bold text-burgundy">2. Speaker 2</p>
+              <p class="text-xs text-charcoal/75">Co-oralist presenting arguments alongside Speaker 1 during oral rounds.</p>
+            </div>
+            <div class="p-3 rounded-lg bg-ivory border border-parchment">
+              <p class="font-bold text-burgundy">3. Researcher</p>
+              <p class="text-xs text-charcoal/75">Lead legal researcher &amp; memorial strategist.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 11 OFFICIAL RULES & 9 IMPORTANT DATES -->
+  <section id="rules" class="py-16 sm:py-20 bg-cream/60 border-b border-parchment">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
+
+      <div>
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Code of Conduct &amp; Procedure</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-1">11 Official Competition Rules</h2>
+          <p class="text-sm text-charcoal/75 mt-2">Strict adherence is mandatory for every registered team throughout NMCC 2027.</p>
+        </div>
+        <div id="rules-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+      </div>
+
+      <div id="schedule" class="pt-4">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Official Calendar</span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-1">9 Important Dates &amp; Milestones</h2>
+          <p class="text-sm text-charcoal/75 mt-2">All deadlines conclude at 11:59 PM IST on the respective dates unless notified otherwise.</p>
+        </div>
+        <div id="dates-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 5-PART REGISTRATION FORM -->
+  <section id="register" class="py-16 sm:py-24 border-b border-parchment">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <div class="text-center space-y-3 mb-10">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">NMCC 2027 Registry</span>
+        <h2 id="cfg-form-heading" class="font-serif text-3xl sm:text-5xl font-bold text-charcoal"></h2>
+        <p id="cfg-form-subtitle" class="text-sm sm:text-base text-charcoal/75 max-w-2xl mx-auto"></p>
+      </div>
+
+      <div id="reg-closed-banner" class="hidden p-8 rounded-2xl bg-burgundy text-ivory text-center space-y-3 shadow-editorial">
+        <h3 class="font-serif text-3xl font-bold">Registrations Are Currently Closed</h3>
+        <p class="text-sm sm:text-base text-ivory/85 max-w-xl mx-auto">
+          All available team slots for the National Moot Court Competition 2027 have been filled or the registration window has concluded. For official queries, contact the Organising Committee below.
+        </p>
+      </div>
+
+      <form id="nmcc-registration-form" class="space-y-8" novalidate>
+
+        <!-- PART A -->
+        <div class="p-6 sm:p-8 rounded-2xl bg-cream border border-parchment shadow-card space-y-5">
+          <div class="border-b border-parchment pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-burgundy">Part A</span>
+            <h3 class="font-serif text-2xl font-bold text-charcoal">Institution Details</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="sm:col-span-2">
+              <label for="institutionName" class="block text-sm font-semibold text-charcoal mb-1.5">Full Name of University / Law School <span class="text-burgundy">*</span></label>
+              <input type="text" id="institutionName" name="institutionName" required placeholder="e.g., National Law School of India University, Bengaluru" class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="institutionCity" class="block text-sm font-semibold text-charcoal mb-1.5">City &amp; State <span class="text-burgundy">*</span></label>
+              <input type="text" id="institutionCity" name="institutionCity" required placeholder="e.g., New Delhi, Delhi" class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="programmeType" class="block text-sm font-semibold text-charcoal mb-1.5">Programme Type <span class="text-burgundy">*</span></label>
+              <select id="programmeType" name="programmeType" required class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy">
+                <option value="">Select LL.B. Stream</option>
+                <option value="5-Year Integrated LL.B.">5-Year Integrated LL.B. (BA/BBA/BCom/BSc LL.B.)</option>
+                <option value="3-Year LL.B.">3-Year LL.B.</option>
+                <option value="Mixed (3-Yr & 5-Yr LL.B.)">Mixed (3-Yr &amp; 5-Yr LL.B. Members)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART B -->
+        <div class="p-6 sm:p-8 rounded-2xl bg-cream border border-parchment shadow-card space-y-5">
+          <div class="border-b border-parchment pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-burgundy">Part B</span>
+            <h3 class="font-serif text-2xl font-bold text-charcoal">Team &amp; Primary Contact Details</h3>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div class="sm:col-span-2">
+              <label for="teamName" class="block text-sm font-semibold text-charcoal mb-1.5">Preferred Team Name <span class="text-burgundy">*</span></label>
+              <input type="text" id="teamName" name="teamName" required placeholder="e.g., Lex Juris Advocates" class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="captainEmail" class="block text-sm font-semibold text-charcoal mb-1.5">Official Team / Captain Email <span class="text-burgundy">*</span></label>
+              <input type="email" id="captainEmail" name="captainEmail" required placeholder="captain@lawschool.edu.in" class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="captainPhone" class="block text-sm font-semibold text-charcoal mb-1.5">Captain WhatsApp Number <span class="text-burgundy">*</span></label>
+              <input type="tel" id="captainPhone" name="captainPhone" required placeholder="+91 98765 43210" class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PART C -->
+        <div class="p-6 sm:p-8 rounded-2xl bg-cream border border-parchment shadow-card space-y-6">
+          <div class="border-b border-parchment pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-burgundy">Part C</span>
+            <h3 class="font-serif text-2xl font-bold text-charcoal">3-Member Team Composition</h3>
+            <p class="text-xs text-charcoal/70 mt-1">Names entered below will be printed verbatim on official NMCC 2027 Certificates.</p>
+          </div>
+
+          <div class="p-5 rounded-xl bg-ivory border border-parchment space-y-4">
+            <h4 class="font-serif text-xl font-bold text-burgundy">1. Speaker 1 (Team Captain)</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="s1Name" class="block text-xs font-semibold text-charcoal mb-1">Full Name <span class="text-burgundy">*</span></label>
+                <input type="text" id="s1Name" name="s1Name" required placeholder="Full Legal Name" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="s1Year" class="block text-xs font-semibold text-charcoal mb-1">Course &amp; Year <span class="text-burgundy">*</span></label>
+                <input type="text" id="s1Year" name="s1Year" required placeholder="e.g., B.A. LL.B. – 3rd Year" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="s1Email" class="block text-xs font-semibold text-charcoal mb-1">Email Address <span class="text-burgundy">*</span></label>
+                <input type="email" id="s1Email" name="s1Email" required placeholder="speaker1@email.com" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="s1Phone" class="block text-xs font-semibold text-charcoal mb-1">Phone / WhatsApp <span class="text-burgundy">*</span></label>
+                <input type="tel" id="s1Phone" name="s1Phone" required placeholder="+91 XXXXX XXXXX" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-xl bg-ivory border border-parchment space-y-4">
+            <h4 class="font-serif text-xl font-bold text-burgundy">2. Speaker 2</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="s2Name" class="block text-xs font-semibold text-charcoal mb-1">Full Name <span class="text-burgundy">*</span></label>
+                <input type="text" id="s2Name" name="s2Name" required placeholder="Full Legal Name" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="s2Year" class="block text-xs font-semibold text-charcoal mb-1">Course &amp; Year <span class="text-burgundy">*</span></label>
+                <input type="text" id="s2Year" name="s2Year" required placeholder="e.g., B.B.A. LL.B. – 2nd Year" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="s2Email" class="block text-xs font-semibold text-charcoal mb-1">Email Address <span class="text-burgundy">*</span></label>
+                <input type="email" id="s2Email" name="s2Email" required placeholder="speaker2@email.com" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="s2Phone" class="block text-xs font-semibold text-charcoal mb-1">Phone / WhatsApp <span class="text-burgundy">*</span></label>
+                <input type="tel" id="s2Phone" name="s2Phone" required placeholder="+91 XXXXX XXXXX" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+            </div>
+          </div>
+
+          <div class="p-5 rounded-xl bg-ivory border border-parchment space-y-4">
+            <h4 class="font-serif text-xl font-bold text-burgundy">3. Researcher</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="rName" class="block text-xs font-semibold text-charcoal mb-1">Full Name <span class="text-burgundy">*</span></label>
+                <input type="text" id="rName" name="rName" required placeholder="Full Legal Name" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="rYear" class="block text-xs font-semibold text-charcoal mb-1">Course &amp; Year <span class="text-burgundy">*</span></label>
+                <input type="text" id="rYear" name="rYear" required placeholder="e.g., 3-Yr LL.B. – 2nd Year" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="rEmail" class="block text-xs font-semibold text-charcoal mb-1">Email Address <span class="text-burgundy">*</span></label>
+                <input type="email" id="rEmail" name="rEmail" required placeholder="researcher@email.com" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+              <div>
+                <label for="rPhone" class="block text-xs font-semibold text-charcoal mb-1">Phone / WhatsApp <span class="text-burgundy">*</span></label>
+                <input type="tel" id="rPhone" name="rPhone" required placeholder="+91 XXXXX XXXXX" class="w-full px-3.5 py-2.5 rounded-lg bg-cream/60 border border-parchment focus:outline-none focus:border-burgundy" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PART D -->
+        <div class="p-6 sm:p-8 rounded-2xl bg-cream border-2 border-gold/50 shadow-card space-y-6">
+          <div class="border-b border-parchment pb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-widest text-burgundy">Part D</span>
+              <h3 class="font-serif text-2xl font-bold text-charcoal">Registration Fee Payment &amp; Proof</h3>
+            </div>
+            <div class="px-3.5 py-1.5 rounded-lg bg-burgundy text-ivory text-sm font-bold">
+              Payable: <span id="form-payable-amount">₹1,000</span> (<span id="form-payable-tier">Early Bird</span>)
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center bg-ivory p-5 rounded-xl border border-parchment">
+            <div class="md:col-span-5 flex flex-col items-center text-center">
+              <div class="w-44 h-44 rounded-xl border-2 border-gold/40 bg-white p-2 flex items-center justify-center overflow-hidden shadow-xs">
+                <img
+                  id="payment-qr-img"
+                  src="qr-1000.jpeg"
+                  alt="Official UPI Payment QR Code"
+                  class="w-full h-full object-contain"
+                  onerror="this.style.display='none'; document.getElementById('qr-fallback-box').classList.remove('hidden');"
+                />
+                <div id="qr-fallback-box" class="hidden text-center p-2 space-y-1">
+                  <p class="font-serif font-bold text-burgundy text-sm">UPI QR Code</p>
+                  <p class="text-[11px] text-charcoal/70">Use Razorpay button or scan QR code to pay</p>
+                </div>
+              </div>
+              <p id="cfg-qr-caption" class="text-[11px] text-charcoal/70 mt-2.5 leading-snug"></p>
+            </div>
+
+            <div class="md:col-span-7 space-y-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-gold">Option 1 • Instant Gateway</span>
+                <a
+                  id="form-razorpay-btn"
+                  href="https://razorpay.me/@legexleo?amount=LaORF0cOqXzXsYKdgu1fsg%3D%3D"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="mt-1.5 w-full inline-flex items-center justify-center gap-2 bg-burgundy hover:bg-burgundyDark text-ivory font-semibold py-3 px-5 rounded-lg shadow-sm transition"
+                >
+                  <span>Pay <span id="btn-razorpay-amt">₹1,000</span> via Razorpay</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+              </div>
+
+              <div id="direct-upi-box" class="hidden pt-2 border-t border-parchment space-y-2.5">
+                <span class="text-xs font-bold uppercase tracking-wider text-gold">Option 2 • Direct UPI Transfer</span>
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-cream border border-parchment">
+                  <div class="min-w-0">
+                    <p class="text-[11px] text-charcoal/60">Official UPI ID (<span id="cfg-payee-name"></span>)</p>
+                    <p id="cfg-upi-id" class="font-mono font-bold text-sm text-charcoal truncate"></p>
+                  </div>
+                  <button type="button" id="copy-upi-btn" class="px-3 py-1.5 rounded bg-charcoal hover:bg-burgundy text-ivory text-xs font-semibold shrink-0 transition">
+                    Copy UPI ID
+                  </button>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <a id="upi-gpay-link" href="#" class="text-center py-2 px-2 rounded-md bg-cream hover:bg-parchment/70 border border-parchment text-xs font-semibold text-charcoal transition">
+                    GPay / UPI
+                  </a>
+                  <a id="upi-phonepe-link" href="#" class="text-center py-2 px-2 rounded-md bg-cream hover:bg-parchment/70 border border-parchment text-xs font-semibold text-charcoal transition">
+                    PhonePe
+                  </a>
+                  <a id="upi-paytm-link" href="#" class="text-center py-2 px-2 rounded-md bg-cream hover:bg-parchment/70 border border-parchment text-xs font-semibold text-charcoal transition">
+                    Paytm
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-burgundy/5 border border-burgundy/25">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" id="paymentCompletedGate" class="mt-1 w-4 h-4 accent-burgundy rounded" />
+              <span class="text-sm font-medium text-charcoal">
+                I confirm that we have completed the payment of <strong id="gate-fee-text" class="text-burgundy">₹1,000</strong> and possess a valid UTR / Razorpay Transaction Reference &amp; receipt screenshot.
+              </span>
+            </label>
+          </div>
+
+          <div id="payment-proof-fields" class="opacity-50 pointer-events-none transition-opacity duration-200 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <label for="utrNumber" class="block text-sm font-semibold text-charcoal mb-1.5">UTR / Transaction Reference ID <span class="text-burgundy">*</span></label>
+              <input type="text" id="utrNumber" name="utrNumber" required placeholder="e.g., 401928374655 or pay_Pz..." class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment font-mono focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="paymentDate" class="block text-sm font-semibold text-charcoal mb-1.5">Date of Payment <span class="text-burgundy">*</span></label>
+              <input type="date" id="paymentDate" name="paymentDate" required class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="payerName" class="block text-sm font-semibold text-charcoal mb-1.5">Account Holder / Payer Name <span class="text-burgundy">*</span></label>
+              <input type="text" id="payerName" name="payerName" required placeholder="Name displayed on UPI / Bank receipt" class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy" />
+            </div>
+            <div>
+              <label for="paymentScreenshot" class="block text-sm font-semibold text-charcoal mb-1.5">Upload Payment Screenshot <span class="text-burgundy">*</span></label>
+              <input type="file" id="paymentScreenshot" name="paymentScreenshot" accept="image/png,image/jpeg,image/webp" required class="w-full px-3 py-2.5 rounded-lg bg-ivory border border-parchment text-xs file:mr-3 file:py-1.5 file:px-3 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-burgundy file:text-ivory hover:file:bg-burgundyDark" />
+            </div>
+          </div>
+        </div>
+
+        <!-- PART E -->
+        <div class="p-6 sm:p-8 rounded-2xl bg-cream border border-parchment shadow-card space-y-5">
+          <div class="border-b border-parchment pb-3">
+            <span class="text-xs font-bold uppercase tracking-widest text-burgundy">Part E</span>
+            <h3 class="font-serif text-2xl font-bold text-charcoal">Mandatory Declarations</h3>
+          </div>
+
+          <div class="space-y-3 text-sm text-charcoal/85">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="decl1" required class="mt-1 w-4 h-4 accent-burgundy shrink-0" />
+              <span><strong>1. Bona Fide Student Status:</strong> All three (3) registered team members are currently enrolled full-time in a recognised 3-Year or 5-Year LL.B. degree programme.</span>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="decl2" required class="mt-1 w-4 h-4 accent-burgundy shrink-0" />
+              <span><strong>2. Accuracy of Information:</strong> All institutional, personal, and payment details submitted herein are true and verifiable.</span>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="decl3" required class="mt-1 w-4 h-4 accent-burgundy shrink-0" />
+              <span><strong>3. Non-Refundable Fee Policy:</strong> The registration fee once paid is non-refundable under all circumstances, except in the event of cancellation of the competition by the Organisers.</span>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="decl4" required class="mt-1 w-4 h-4 accent-burgundy shrink-0" />
+              <span><strong>4. Adherence to Official Rules:</strong> We agree to abide by all 11 Official Rules, memorial norms, and decisions of the Organising Committee &amp; Judges.</span>
+            </label>
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="decl5" required class="mt-1 w-4 h-4 accent-burgundy shrink-0" />
+              <span><strong>5. Communication &amp; Data Consent:</strong> We consent to receiving official competition notifications via email and WhatsApp from VIDHIORA &amp; LEGEX LEO.</span>
+            </label>
+          </div>
+
+          <div id="form-error-alert" class="hidden p-4 rounded-lg bg-red-50 border border-red-300 text-red-900 text-sm font-medium"></div>
+
+          <button type="submit" id="submit-registration-btn" class="w-full py-4 px-6 rounded-xl bg-burgundy hover:bg-burgundyDark text-ivory font-bold text-base sm:text-lg shadow-md transition flex items-center justify-center gap-2">
+            <span>Submit Official Registration</span>
+          </button>
+        </div>
+
+      </form>
+    </div>
+  </section>
+
+  <!-- FAQs -->
+  <section id="faqs" class="py-16 sm:py-20 bg-cream/50 border-b border-parchment">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-[0.2em] text-gold">Help Desk</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-1">Frequently Asked Questions</h2>
+      </div>
+      <div id="faq-container" class="space-y-3.5"></div>
+    </div>
+  </section>
+
+  <!-- FOOTER (Strictly NO admin link) -->
+  <footer class="bg-charcoal text-ivory/85 pt-14 pb-24 md:pb-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-10 pb-10 border-b border-ivory/15">
+        <div class="space-y-3">
+          <h3 class="font-serif text-2xl font-bold text-ivory">NMCC – First Edition | 2027</h3>
+          <p id="cfg-footer-tagline" class="text-sm text-ivory/70 leading-relaxed"></p>
+          <p class="font-serif italic text-lg text-gold">“Where Advocacy Meets Justice.”</p>
+        </div>
+
+        <div class="space-y-2.5 text-sm">
+          <h4 class="font-bold uppercase tracking-wider text-xs text-gold">Official Contact Desk</h4>
+          <p>Email 1: <a id="footer-email1" href="#" class="hover:text-gold underline"></a></p>
+          <p>Email 2: <a id="footer-email2" href="#" class="hover:text-gold underline"></a></p>
+          <p>Helpline / WhatsApp: <a id="footer-phone" href="#" class="hover:text-gold underline"></a></p>
+          <div class="flex items-center gap-4 pt-2">
+            <a id="footer-wa" href="#" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-wider px-3 py-1.5 rounded bg-ivory/10 hover:bg-burgundy text-ivory transition">WhatsApp</a>
+            <a id="footer-ig" href="#" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-wider px-3 py-1.5 rounded bg-ivory/10 hover:bg-burgundy text-ivory transition">Instagram</a>
+            <a id="footer-li" href="#" target="_blank" rel="noopener noreferrer" class="text-xs uppercase tracking-wider px-3 py-1.5 rounded bg-ivory/10 hover:bg-burgundy text-ivory transition">LinkedIn</a>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 text-sm">
+          <h4 class="font-bold uppercase tracking-wider text-xs text-gold">Governance &amp; Registry</h4>
+          <ul class="space-y-2">
+            <li><button type="button" onclick="openLegalModal('privacy')" class="hover:text-gold transition">Privacy &amp; Data Protection Policy</button></li>
+            <li><button type="button" onclick="openLegalModal('terms')" class="hover:text-gold transition">Terms, Refund &amp; Code of Conduct</button></li>
+            <li><a href="#top" class="hover:text-gold transition">Track Registration Status</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-ivory/60">
+        <p id="cfg-footer-copy"></p>
+        <p>Jointly Convened by VIDHIORA &amp; LEGEX LEO</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MOBILE BOTTOM BAR -->
+  <nav aria-label="Mobile Quick Bar" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-ivory/95 backdrop-blur-md border-t border-parchment shadow-[0_-4px_20px_rgba(0,0,0,0.06)] grid grid-cols-4 h-16">
+    <a href="#top" class="flex flex-col items-center justify-center text-charcoal/80 hover:text-burgundy text-[11px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+      <span>Home</span>
+    </a>
+    <a href="#schedule" class="flex flex-col items-center justify-center text-charcoal/80 hover:text-burgundy text-[11px] font-semibold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      <span>Schedule</span>
+    </a>
+    <a href="#register" class="flex flex-col items-center justify-center text-burgundy text-[11px] font-bold bg-cream/80">
+      <span class="text-[9px] uppercase tracking-wider text-charcoal/60 leading-none">Active Fee</span>
+      <span id="mobile-bar-fee" class="font-serif text-base font-bold leading-tight">₹1,000</span>
+    </a>
+    <a href="#register" class="flex flex-col items-center justify-center bg-burgundy text-ivory text-[11px] font-bold">
+      <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+      <span>Register</span>
+    </a>
+  </nav>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirmation-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/70 backdrop-blur-xs">
+    <div class="bg-ivory border-2 border-gold rounded-2xl max-w-lg w-full p-6 sm:p-8 shadow-2xl space-y-5 relative">
+      <div class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center mx-auto">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+      </div>
+      <div class="text-center space-y-1">
+        <h3 id="modal-confirm-title" class="font-serif text-3xl font-bold text-charcoal"></h3>
+        <p id="modal-confirm-subtitle" class="text-xs font-semibold uppercase tracking-wider text-gold"></p>
+      </div>
+      <div class="p-4 rounded-xl bg-cream border border-parchment space-y-2.5 text-sm">
+        <div class="flex justify-between items-center border-b border-parchment pb-2">
+          <span class="text-charcoal/70">Registration ID:</span>
+          <span id="modal-reg-id" class="font-mono font-bold text-lg text-burgundy">NMCC27-001</span>
+        </div>
+        <div class="flex justify-between items-center border-b border-parchment pb-2">
+          <span class="text-charcoal/70">Team Name:</span>
+          <span id="modal-team-name" class="font-bold text-charcoal"></span>
+        </div>
+        <div class="flex justify-between items-center">
+          <span class="text-charcoal/70">Current Status:</span>
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">Payment Verification Pending</span>
+        </div>
+      </div>
+      <p id="modal-confirm-msg" class="text-xs sm:text-sm text-charcoal/80 text-center leading-relaxed"></p>
+      <div class="flex flex-col sm:flex-row gap-3 pt-2">
+        <button type="button" id="copy-reg-id-btn" class="flex-1 py-3 px-4 rounded-lg bg-cream hover:bg-parchment border border-parchment font-semibold text-sm text-charcoal transition">Copy Registration ID</button>
+        <button type="button" id="close-confirm-modal-btn" class="flex-1 py-3 px-4 rounded-lg bg-burgundy hover:bg-burgundyDark text-ivory font-semibold text-sm transition">Done &amp; Return</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LEGAL MODAL -->
+  <div id="legal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/70 backdrop-blur-xs">
+    <div class="bg-ivory border border-parchment rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="px-6 py-4 border-b border-parchment flex items-center justify-between">
+        <h3 id="legal-modal-title" class="font-serif text-2xl font-bold text-burgundy"></h3>
+        <button type="button" onclick="closeLegalModal()" class="p-1.5 text-charcoal/70 hover:text-burgundy">✕</button>
+      </div>
+      <div id="legal-modal-body" class="p-6 overflow-y-auto custom-scrollbar text-sm text-charcoal/85 space-y-4 leading-relaxed"></div>
+      <div class="px-6 py-3.5 border-t border-parchment text-right">
+        <button type="button" onclick="closeLegalModal()" class="px-5 py-2 rounded-lg bg-burgundy text-ivory text-sm font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const RULES_DATA = [
+      { num: "01", title: "Strict 3-Member Composition", desc: "Each team must consist of two (2) Speakers and one (1) Researcher. No substitution is permitted after registration closes without prior written approval." },
+      { num: "02", title: "Anonymity & Team Codes", desc: "Upon payment verification, every team is allotted a unique Team Code. Institutional names must never appear anywhere inside the Memorials." },
+      { num: "03", title: "Memorial Submission", desc: "Teams must submit memorials for both Petitioner/Appellant and Respondent on or before 20 February 2027 (11:59 PM IST) in both PDF and DOCX formats." },
+      { num: "04", title: "Formatting & Citation", desc: "Memorials must adhere to Times New Roman, 12 pt font, 1.5 line spacing, 1-inch margins, and uniform 20th/21st Edition Bluebook citation standards." },
+      { num: "05", title: "Anti-Plagiarism & AI Policy", desc: "Similarity exceeding 15% (excluding statutory provisions and case titles) or unverified AI-generated citations shall attract severe penalty or disqualification." },
+      { num: "06", title: "Courtroom Etiquette & Attire", desc: "Participants must wear formal black-and-white courtroom attire during all virtual rounds." },
+      { num: "07", title: "Speaking Time Allocation", desc: "Preliminary & Quarter-Final rounds allow 30 minutes per team (including max 3 minutes for Rebuttal/Sur-rebuttal). Semi-Finals & Finals allow 45 minutes per team." },
+      { num: "08", title: "Researcher Conduct", desc: "The Researcher may assist Speakers quietly during rounds via private text notes only; verbal intervention by the Researcher during pleadings is prohibited." },
+      { num: "09", title: "Scouting Prohibition", desc: "Watching or recording rounds of other competing teams prior to elimination constitutes scouting and leads to immediate disqualification." },
+      { num: "10", title: "Technical Readiness", desc: "Teams must ensure stable broadband connectivity, working webcams, and clear audio. Cameras must remain switched ON throughout every oral round." },
+      { num: "11", title: "Finality of Decisions", desc: "All decisions of the Judging Panel and the NMCC 2027 Organising Committee (VIDHIORA & LEGEX LEO) regarding scoring and rule interpretation are final." }
+    ];
+
+    const FAQS_DATA = [
+      { q: "Who is eligible to participate in NMCC – First Edition | 2027?", a: "Any student pursuing a 3-Year LL.B. or 5-Year Integrated LL.B. degree from a Bar Council of India (BCI) recognised institution is eligible. Cross-institutional teams are also allowed." },
+      { q: "How does the tiered registration fee structure work?", a: "Fees advance automatically based on active registrations: Early Bird (first 10 teams) is ₹1,000; Regular (next 40 teams) is ₹1,200; and Last Slot (final slots) is ₹1,400." },
+      { q: "Can we register with only 2 members?", a: "No. A 3-member composition (Speaker 1, Speaker 2, and Researcher) is strictly mandatory." },
+      { q: "How long does payment verification take?", a: "Once you submit your UTR / Transaction Reference and screenshot, our Admin or Staff verification desk validates it within 24–48 working hours." },
+      { q: "What happens if our payment screenshot or UTR is rejected?", a: "If an invalid or mismatched UTR is detected, the status changes to 'Payment Rejected' and that slot is released back into the active pool." }
+    ];
+
+    let registryState = {
+      activeCount: 0,
+      lastSlotCap: PORTAL_CONFIG.tiers[2].capacity,
+      registrationsOpen: true,
+      currentTier: PORTAL_CONFIG.tiers[0],
+      slotsFull: false
+    };
+
+    function applyRemoteConfig(remoteConfig) {
+      if (!remoteConfig || typeof remoteConfig !== 'object') return;
+      if (remoteConfig.captions) {
+        Object.assign(PORTAL_CONFIG.captions, remoteConfig.captions);
+      }
+      if (remoteConfig.upi) {
+        Object.assign(PORTAL_CONFIG.upi, remoteConfig.upi);
+      }
+      if (Array.isArray(remoteConfig.dates) && remoteConfig.dates.length > 0) {
+        PORTAL_CONFIG.dates = remoteConfig.dates;
+      }
+    }
+
+    function hydrateStaticContent() {
+      const c = PORTAL_CONFIG.captions;
+      document.getElementById('cfg-announcement').textContent = c.announcementBar;
+      document.getElementById('cfg-hero-badge').textContent = c.heroBadge;
+      document.getElementById('cfg-hero-title').textContent = c.heroTitle;
+      document.getElementById('cfg-tagline').textContent = `“${c.tagline}”`;
+      document.getElementById('cfg-hero-desc').textContent = c.heroDescription;
+      document.getElementById('cfg-about-heading').textContent = c.aboutHeading;
+      document.getElementById('cfg-about-p1').textContent = c.aboutParagraph1;
+      document.getElementById('cfg-about-p2').textContent = c.aboutParagraph2;
+      document.getElementById('cfg-vidhiora-title').textContent = c.vidhioraTitle;
+      document.getElementById('cfg-vidhiora-sub').textContent = c.vidhioraSubtitle;
+      document.getElementById('cfg-vidhiora-bio').textContent = c.vidhioraBio;
+      document.getElementById('cfg-legex-title').textContent = c.legexTitle;
+      document.getElementById('cfg-legex-sub').textContent = c.legexSubtitle;
+      document.getElementById('cfg-legex-bio').textContent = c.legexBio;
+      document.getElementById('cfg-form-heading').textContent = c.formHeading;
+      document.getElementById('cfg-form-subtitle').textContent = c.formSubtitle;
+      document.getElementById('cfg-qr-caption').textContent = c.qrCaption;
+      document.getElementById('cfg-footer-tagline').textContent = c.footerTagline;
+      document.getElementById('cfg-footer-copy').textContent = c.footerCopyright;
+
+      if (PORTAL_CONFIG.logos.nmccLogoUrl) {
+        const img = document.getElementById('cfg-nmcc-logo');
+        img.src = PORTAL_CONFIG.logos.nmccLogoUrl;
+        img.classList.remove('hidden');
+      }
+      if (PORTAL_CONFIG.logos.vidhioraLogoUrl) {
+        const img = document.getElementById('cfg-vidhiora-logo');
+        img.src = PORTAL_CONFIG.logos.vidhioraLogoUrl;
+        img.classList.remove('hidden');
+      }
+      if (PORTAL_CONFIG.logos.legexLogoUrl) {
+        const img = document.getElementById('cfg-legex-logo');
+        img.src = PORTAL_CONFIG.logos.legexLogoUrl;
+        img.classList.remove('hidden');
+      }
+
+      const propBtn = document.getElementById('cfg-proposition-btn');
+      propBtn.href = PORTAL_CONFIG.resources.propositionUrl;
+      document.getElementById('cfg-proposition-badge').textContent = PORTAL_CONFIG.resources.propositionLabel;
+
+      document.getElementById('cfg-upi-id').textContent = PORTAL_CONFIG.upi.upiId;
+      document.getElementById('cfg-payee-name').textContent = PORTAL_CONFIG.upi.payeeName;
+
+      const ct = PORTAL_CONFIG.contact;
+      document.getElementById('drawer-phone').textContent = ct.phone;
+      const e1 = document.getElementById('footer-email1');
+      e1.textContent = ct.email1; e1.href = `mailto:${ct.email1}`;
+      const e2 = document.getElementById('footer-email2');
+      e2.textContent = ct.email2; e2.href = `mailto:${ct.email2}`;
+      const ph = document.getElementById('footer-phone');
+      ph.textContent = ct.phone; ph.href = ct.whatsapp;
+      document.getElementById('footer-wa').href = ct.whatsapp;
+      document.getElementById('footer-ig').href = ct.instagram;
+      document.getElementById('footer-li').href = ct.linkedin;
+
+      document.getElementById('rules-grid').innerHTML = RULES_DATA.map(r => `
+        <div class="p-5 rounded-xl bg-ivory border border-parchment shadow-xs hover:border-gold/60 transition space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-serif text-lg font-bold text-burgundy">Rule ${r.num}</span>
+            <span class="w-6 h-0.5 bg-gold/50"></span>
+          </div>
+          <h3 class="font-serif text-xl font-bold text-charcoal leading-snug">${r.title}</h3>
+          <p class="text-xs sm:text-sm text-charcoal/80 leading-relaxed">${r.desc}</p>
+        </div>
+      `).join('');
+
+      document.getElementById('dates-grid').innerHTML = PORTAL_CONFIG.dates.map((d, idx) => `
+        <div class="p-5 rounded-xl bg-ivory border border-parchment shadow-xs flex items-start gap-4">
+          <div class="w-9 h-9 rounded-lg bg-burgundy text-ivory font-serif font-bold text-base flex items-center justify-center shrink-0">
+            ${idx + 1}
+          </div>
+          <div>
+            <p class="text-xs font-bold uppercase tracking-wider text-gold">${d.date}</p>
+            <h3 class="font-serif text-xl font-bold text-charcoal leading-tight mt-0.5">${d.label}</h3>
+            <p class="text-xs text-charcoal/70 mt-1">${d.note}</p>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('faq-container').innerHTML = FAQS_DATA.map((item, i) => `
+        <details class="group rounded-xl bg-ivory border border-parchment p-5 shadow-xs" ${i === 0 ? 'open' : ''}>
+          <summary class="flex items-center justify-between cursor-pointer font-serif text-lg sm:text-xl font-bold text-charcoal list-none">
+            <span>${item.q}</span>
+            <span class="text-burgundy font-sans text-xl ml-3 transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <p class="mt-3 text-sm text-charcoal/80 leading-relaxed border-t border-parchment pt-3">${item.a}</p>
+        </details>
+      `).join('');
+    }
+
+    function computeAndRenderTiers() {
+      const tiers = JSON.parse(JSON.stringify(PORTAL_CONFIG.tiers));
+      tiers[2].capacity = Number(registryState.lastSlotCap) || 15;
+
+      const t1Limit = tiers[0].capacity;
+      const t2Limit = t1Limit + tiers[1].capacity;
+      const t3Limit = t2Limit + tiers[2].capacity;
+      const count = registryState.activeCount;
+
+      let activeTier = null;
+      let slotsFull = false;
+
+      if (count < t1Limit) {
+        activeTier = { ...tiers[0], remaining: t1Limit - count };
+      } else if (count < t2Limit) {
+        activeTier = { ...tiers[1], remaining: t2Limit - count };
+      } else if (count < t3Limit) {
+        activeTier = { ...tiers[2], remaining: t3Limit - count };
+      } else {
+        slotsFull = true;
+      }
+
+      registryState.currentTier = activeTier;
+      registryState.slotsFull = slotsFull;
+
+      const isOpen = registryState.registrationsOpen && !slotsFull;
+      const statusPill = document.getElementById('live-reg-status-pill');
+
+      if (isOpen) {
+        statusPill.textContent = 'OPEN';
+        statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-emerald-100 text-emerald-900';
+      } else {
+        statusPill.textContent = slotsFull ? 'SLOTS FULL' : 'CLOSED';
+        statusPill.className = 'px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-red-100 text-red-900';
+      }
+
+      const tierNameEl = document.getElementById('active-tier-name');
+      const tierRemEl = document.getElementById('active-tier-remaining');
+      const tierFeeEl = document.getElementById('active-tier-fee');
+      const mobileFeeEl = document.getElementById('mobile-bar-fee');
+
+      if (isOpen && activeTier) {
+        tierNameEl.textContent = activeTier.name;
+        tierRemEl.textContent = `${activeTier.remaining} of ${activeTier.capacity} slots remaining in this tier`;
+        tierFeeEl.textContent = activeTier.feeFormatted;
+        mobileFeeEl.textContent = activeTier.feeFormatted;
+
+        document.getElementById('form-payable-amount').textContent = activeTier.feeFormatted;
+        document.getElementById('form-payable-tier').textContent = activeTier.name;
+        document.getElementById('btn-razorpay-amt').textContent = activeTier.feeFormatted;
+        document.getElementById('gate-fee-text').textContent = activeTier.feeFormatted;
+        document.getElementById('form-razorpay-btn').href = activeTier.razorpayLink;
+
+        const qrImg = document.getElementById('payment-qr-img');
+        qrImg.style.display = '';
+        qrImg.src = activeTier.qrImage;
+
+        const upiBox = document.getElementById('direct-upi-box');
+        if (PORTAL_CONFIG.upi.upiId && PORTAL_CONFIG.upi.upiId.includes('@')) {
+          upiBox.classList.remove('hidden');
+          const upiParams = `pa=${encodeURIComponent(PORTAL_CONFIG.upi.upiId)}&pn=${encodeURIComponent(PORTAL_CONFIG.upi.payeeName)}&am=${activeTier.fee}&cu=INR&tn=${encodeURIComponent('NMCC 2027 Registration')}`;
+          document.getElementById('upi-gpay-link').href = `upi://pay?${upiParams}`;
+          document.getElementById('upi-phonepe-link').href = `phonepe://pay?${upiParams}`;
+          document.getElementById('upi-paytm-link').href = `paytmmp://pay?${upiParams}`;
+        } else {
+          upiBox.classList.add('hidden');
+        }
+
+        document.getElementById('reg-closed-banner').classList.add('hidden');
+        document.getElementById('nmcc-registration-form').classList.remove('hidden');
+      } else {
+        tierNameEl.textContent = slotsFull ? 'All Slots Full' : 'Registrations Closed';
+        tierRemEl.textContent = 'No active slots available at this moment';
+        tierFeeEl.textContent = '—';
+        mobileFeeEl.textContent = 'Closed';
+
+        document.getElementById('reg-closed-banner').classList.remove('hidden');
+        document.getElementById('nmcc-registration-form').classList.add('hidden');
+      }
+
+      document.getElementById('total-registered-count').textContent = `${count} / ${t3Limit}`;
+
+      document.getElementById('tier-list-container').innerHTML = tiers.map((t, index) => {
+        const prevCum = index === 0 ? 0 : index === 1 ? t1Limit : t2Limit;
+        const currCum = prevCum + t.capacity;
+        let stateLabel = 'Upcoming';
+        let rowStyle = 'bg-cream/50 border-parchment opacity-75';
+
+        if (count >= currCum) {
+          stateLabel = 'Filled';
+          rowStyle = 'bg-parchment/40 border-parchment opacity-60 line-through';
+        } else if (isOpen && activeTier && activeTier.id === t.id) {
+          stateLabel = 'Active Now';
+          rowStyle = 'bg-ivory border-burgundy shadow-xs';
+        }
+
+        return `
+          <div class="p-3 rounded-lg border ${rowStyle} flex items-center justify-between text-xs sm:text-sm">
+            <div>
+              <span class="font-bold text-charcoal">${t.name}</span>
+              <span class="text-charcoal/65 ml-1.5">(${t.capacity} teams)</span>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <span class="font-serif font-bold text-base text-burgundy">${t.feeFormatted}</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${stateLabel === 'Active Now' ? 'bg-burgundy text-ivory' : 'bg-cream text-charcoal/70 border border-parchment'}">${stateLabel}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function fetchPublicSummary() {
+      const apiUrl = PORTAL_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      if (apiUrl) {
+        try {
+          const res = await fetch(`${apiUrl}/api/nmcc`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'getPublicSummary' })
+          });
+          const data = await res.json();
+          if (data.success) {
+            registryState.activeCount = Number(data.activeCount) || 0;
+            registryState.lastSlotCap = Number(data.lastSlotCap) || 15;
+            registryState.registrationsOpen = data.registrationsOpen !== false;
+            if (data.publicConfig) {
+              applyRemoteConfig(data.publicConfig);
+              hydrateStaticContent();
+            }
+            computeAndRenderTiers();
+            return;
+          }
+        } catch (err) {
+          console.warn('Backend unreachable, using localStorage fallback:', err);
+        }
+      }
+
+      const localTeams = JSON.parse(localStorage.getItem('nmcc27_registrations') || '[]');
+      const localSettings = JSON.parse(localStorage.getItem('nmcc27_settings') || '{}');
+      if (localSettings.publicConfig) {
+        applyRemoteConfig(localSettings.publicConfig);
+        hydrateStaticContent();
+      }
+      registryState.activeCount = localTeams.filter(t => t.status !== 'Payment Rejected').length;
+      registryState.lastSlotCap = localSettings.lastSlotCap || 15;
+      registryState.registrationsOpen = localSettings.registrationsOpen !== false;
+      computeAndRenderTiers();
+    }
+
+    document.getElementById('status-checker-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const regId = document.getElementById('status-reg-id').value.trim().toUpperCase();
+      const resultBox = document.getElementById('status-result-box');
+      const btn = document.getElementById('status-check-btn');
+      if (!regId) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Checking...';
+      resultBox.classList.remove('hidden');
+      resultBox.innerHTML = '<p class="text-charcoal/70">Querying NMCC 2027 Registry...</p>';
+
+      const apiUrl = PORTAL_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      let record = null;
+
+      if (apiUrl) {
+        try {
+          const res = await fetch(`${apiUrl}/api/nmcc`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'trackStatus', registrationId: regId })
+          });
+          const data = await res.json();
+          if (data.success && data.registration) record = data.registration;
+        } catch (err) {
+          console.warn(err);
+        }
+      } else {
+        const localTeams = JSON.parse(localStorage.getItem('nmcc27_registrations') || '[]');
+        record = localTeams.find(t => t.registrationId === regId) || null;
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Check Status';
+
+      if (!record) {
+        resultBox.innerHTML = `<p class="text-red-800 font-semibold">No registration found for ID <span class="font-mono">${regId}</span>.</p>`;
+        return;
+      }
+
+      let badgeClass = 'bg-amber-100 text-amber-900';
+      if (record.status === 'Payment Verified') badgeClass = 'bg-emerald-100 text-emerald-900';
+      if (record.status === 'Payment Rejected') badgeClass = 'bg-red-100 text-red-900';
+
+      resultBox.innerHTML = `
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-mono font-bold text-burgundy">${record.registrationId}</span>
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeClass}">${record.status}</span>
+          </div>
+          <p class="font-semibold text-charcoal">${record.teamName} <span class="font-normal text-charcoal/70">(${record.institutionName})</span></p>
+          <p class="text-xs text-charcoal/70">Tier: <strong>${record.tierName}</strong> (${record.feePaid}) • Submitted: ${new Date(record.createdAt).toLocaleDateString('en-IN')}</p>
+        </div>
+      `;
+    });
+
+    document.getElementById('paymentCompletedGate').addEventListener('change', (e) => {
+      const box = document.getElementById('payment-proof-fields');
+      if (e.target.checked) {
+        box.classList.remove('opacity-50', 'pointer-events-none');
+      } else {
+        box.classList.add('opacity-50', 'pointer-events-none');
+      }
+    });
+
+    document.getElementById('copy-upi-btn').addEventListener('click', () => {
+      navigator.clipboard.writeText(PORTAL_CONFIG.upi.upiId);
+      const btn = document.getElementById('copy-upi-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy UPI ID'; }, 2000);
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('nmcc-registration-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const form = e.target;
+      const errBox = document.getElementById('form-error-alert');
+      const submitBtn = document.getElementById('submit-registration-btn');
+      errBox.classList.add('hidden');
+
+      if (!document.getElementById('paymentCompletedGate').checked) {
+        errBox.textContent = 'Please complete your registration fee payment and check the payment confirmation box in Part D.';
+        errBox.classList.remove('hidden');
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+      }
+
+      const file = document.getElementById('paymentScreenshot').files[0];
+      if (!file) {
+        errBox.textContent = 'Please upload your payment screenshot.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        errBox.textContent = 'Screenshot file size must be under 5 MB.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>Submitting Registration...</span>';
+
+      try {
+        const screenshotBase64 = await fileToBase64(file);
+        const tier = registryState.currentTier || PORTAL_CONFIG.tiers[0];
+
+        const payload = {
+          action: 'registerTeam',
+          institutionName: document.getElementById('institutionName').value.trim(),
+          institutionCity: document.getElementById('institutionCity').value.trim(),
+          programmeType: document.getElementById('programmeType').value,
+          teamName: document.getElementById('teamName').value.trim(),
+          captainEmail: document.getElementById('captainEmail').value.trim().toLowerCase(),
+          captainPhone: document.getElementById('captainPhone').value.trim(),
+          speaker1: {
+            name: document.getElementById('s1Name').value.trim(),
+            year: document.getElementById('s1Year').value.trim(),
+            email: document.getElementById('s1Email').value.trim(),
+            phone: document.getElementById('s1Phone').value.trim()
+          },
+          speaker2: {
+            name: document.getElementById('s2Name').value.trim(),
+            year: document.getElementById('s2Year').value.trim(),
+            email: document.getElementById('s2Email').value.trim(),
+            phone: document.getElementById('s2Phone').value.trim()
+          },
+          researcher: {
+            name: document.getElementById('rName').value.trim(),
+            year: document.getElementById('rYear').value.trim(),
+            email: document.getElementById('rEmail').value.trim(),
+            phone: document.getElementById('rPhone').value.trim()
+          },
+          tierName: tier.name,
+          feePaid: tier.feeFormatted,
+          feeAmount: tier.fee,
+          utrNumber: document.getElementById('utrNumber').value.trim(),
+          paymentDate: document.getElementById('paymentDate').value,
+          payerName: document.getElementById('payerName').value.trim(),
+          screenshotBase64
+        };
+
+        const apiUrl = PORTAL_CONFIG.apiUrl.trim().replace(/\/$/, '');
+        let createdRecord = null;
+
+        if (apiUrl) {
+          const res = await fetch(`${apiUrl}/api/nmcc`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Registration failed.');
+          }
+          createdRecord = data.registration;
+        } else {
+          const localTeams = JSON.parse(localStorage.getItem('nmcc27_registrations') || '[]');
+          if (localTeams.some(t => t.utrNumber.toLowerCase() === payload.utrNumber.toLowerCase())) {
+            throw new Error('Duplicate UTR / Transaction Reference detected.');
+          }
+          if (localTeams.some(t => t.captainEmail.toLowerCase() === payload.captainEmail.toLowerCase())) {
+            throw new Error('A team is already registered with this Captain Email address.');
+          }
+          const nextNum = String(localTeams.length + 1).padStart(3, '0');
+          createdRecord = {
+            ...payload,
+            registrationId: `NMCC27-${nextNum}`,
+            status: 'Payment Verification Pending',
+            screenshotUrl: screenshotBase64,
+            createdAt: new Date().toISOString()
+          };
+          delete createdRecord.screenshotBase64;
+          localTeams.push(createdRecord);
+          localStorage.setItem('nmcc27_registrations', JSON.stringify(localTeams));
+        }
+
+        document.getElementById('modal-confirm-title').textContent = PORTAL_CONFIG.captions.confirmModalTitle;
+        document.getElementById('modal-confirm-subtitle').textContent = PORTAL_CONFIG.captions.confirmModalSubtitle;
+        document.getElementById('modal-confirm-msg').textContent = PORTAL_CONFIG.captions.confirmModalMessage;
+        document.getElementById('modal-reg-id').textContent = createdRecord.registrationId;
+        document.getElementById('modal-team-name').textContent = createdRecord.teamName;
+
+        const modal = document.getElementById('confirmation-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+
+        form.reset();
+        document.getElementById('payment-proof-fields').classList.add('opacity-50', 'pointer-events-none');
+        await fetchPublicSummary();
+
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Submit Official Registration</span>';
+      }
+    });
+
+    document.getElementById('copy-reg-id-btn').addEventListener('click', () => {
+      navigator.clipboard.writeText(document.getElementById('modal-reg-id').textContent);
+      document.getElementById('copy-reg-id-btn').textContent = 'Copied ID!';
+      setTimeout(() => { document.getElementById('copy-reg-id-btn').textContent = 'Copy Registration ID'; }, 2000);
+    });
+
+    document.getElementById('close-confirm-modal-btn').addEventListener('click', () => {
+      const modal = document.getElementById('confirmation-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    const drawer = document.getElementById('mobile-drawer');
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => drawer.classList.remove('hidden'));
+    document.getElementById('mobile-drawer-close').addEventListener('click', () => drawer.classList.add('hidden'));
+    document.getElementById('mobile-drawer-backdrop').addEventListener('click', () => drawer.classList.add('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach(link => {
+      link.addEventListener('click', () => drawer.classList.add('hidden'));
+    });
+
+    function openLegalModal(type) {
+      const title = document.getElementById('legal-modal-title');
+      const body = document.getElementById('legal-modal-body');
+      if (type === 'privacy') {
+        title.textContent = 'Privacy & Data Protection Policy';
+        body.innerHTML = `
+          <p><strong>1. Data Collection:</strong> VIDHIORA and LEGEX LEO collect institutional details, participant names, contact numbers, email addresses, and payment verification proofs strictly for administering NMCC 2027.</p>
+          <p><strong>2. Storage &amp; Security:</strong> Registration records are stored in encrypted cloud databases and payment screenshots are hosted on access-controlled media servers.</p>
+        `;
+      } else {
+        title.textContent = 'Terms, Refund & Code of Conduct';
+        body.innerHTML = `
+          <p><strong>1. Slot Allocation:</strong> Slots are allocated strictly upon receipt of valid registration details and verified fee payment.</p>
+          <p><strong>2. Refund Policy:</strong> Registration fees once paid are non-refundable except in the event of competition cancellation by the Organisers.</p>
+        `;
+      }
+      const m = document.getElementById('legal-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeLegalModal() {
+      const m = document.getElementById('legal-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    hydrateStaticContent();
+    fetchPublicSummary();
+  </script>
 </body>
 </html>

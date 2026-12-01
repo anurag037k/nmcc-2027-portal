@@ -51,8 +51,25 @@ const BACKEND_CAPTIONS = {
   `
 };
 
+const ALLOWED_ORIGINS = [
+  'https://dhikrit.tech',
+  'https://www.dhikrit.tech',
+  'https://anurag037k.github.io',
+  'http://localhost:3000',
+  'http://127.0.0.1:5500'
+];
+
 const app = express();
-app.use(cors());
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    }
+  })
+);
 app.use(express.json({ limit: '10mb' }));
 
 mongoose
@@ -168,6 +185,14 @@ function authenticateRole(passcode) {
   }
   return null;
 }
+
+app.get('/', (req, res) => {
+  res.status(200).json({
+    service: 'NMCC 2027 API Server',
+    status: 'running',
+    health: '/health'
+  });
+});
 
 app.get('/health', (req, res) => {
   res.status(200).json({ status: 'ok' });

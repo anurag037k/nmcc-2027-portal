@@ -1,172 +1,789 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Secure Admin - Vidhiora Grand Test</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: { extend: { colors: { navy: '#0b1120', panel: '#1e293b', gold: '#fbbf24' } } }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>NMCC 2027 • Admin &amp; Staff Verification Desk</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F3',
+            cream: '#F4EFE6',
+            parchment: '#E4DACB',
+            burgundy: '#5B1325',
+            burgundyDark: '#420C1A',
+            charcoal: '#1E1E24',
+            gold: '#B08D57',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          }
         }
-    </script>
+      }
+    };
+  </script>
+  <style>
+    @media screen and (max-width: 768px) {
+      input, select, textarea { font-size: 16px !important; }
+    }
+  </style>
 </head>
-<body class="bg-navy text-gray-200 min-h-screen p-8 font-sans">
+<body class="bg-ivory text-charcoal font-sans antialiased min-h-screen flex flex-col">
 
-    <!-- ADMIN LOGIN -->
-    <div id="admin-login-screen" class="max-w-md mx-auto bg-panel p-8 rounded-lg shadow-lg mt-20 text-center">
-        <h2 class="text-2xl font-bold text-white mb-2">Vidhiora Admin Portal</h2>
-        <p class="text-gray-400 text-sm mb-6">Enter Admin Secret Key</p>
-        <input type="password" id="admin-password-input" placeholder="Admin Secret Key" class="w-full mb-4 px-4 py-2 bg-navy border border-gray-600 rounded text-white focus:outline-none focus:border-gold">
-        <button id="password-login-btn" class="bg-blue-600 text-white px-6 py-2 rounded font-bold w-full hover:bg-blue-500">Login to Dashboard</button>
-        <p id="login-error" class="text-red-400 text-xs mt-3 hidden">Invalid Admin Secret Key.</p>
-        <div class="mt-6 text-xs text-gray-500">
-            <a href="index.html" class="hover:text-gold">← Return to Exam Home</a>
-        </div>
-    </div>
+  <!-- =========================================================================
+       CENTRALIZED EDITABLE CONFIGURATION BLOCK (ADMIN_CONFIG)
+       No passcodes are hardcoded here; authentication runs via backend.
+       ========================================================================= -->
+  <script>
+    const ADMIN_CONFIG = {
+      apiUrl: "https://nmcc-2027-portal.onrender.com",
 
-    <!-- ADMIN DASHBOARD -->
-    <div id="admin-dashboard-content" class="hidden max-w-5xl mx-auto mt-10">
-        <div class="flex justify-between items-center mb-6 bg-panel border border-gray-700 p-4 rounded-lg shadow-md">
-            <span class="text-sm text-green-400 font-mono">Authenticated Session</span>
-            <button id="logout-btn" class="bg-red-600 hover:bg-red-500 text-white px-4 py-1 rounded text-xs font-bold">Logout</button>
-        </div>
+      tierCapacities: {
+        earlyBird: 10,
+        regular: 40,
+        defaultLastSlot: 15
+      },
 
-        <!-- Live Anti-Cheat Monitor -->
-        <div class="mb-8 border border-gray-700 p-6 rounded-lg bg-navy/50 shadow-md">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-red-500">🔴 Live Anti-Cheat Monitor</h3>
-                <span class="bg-red-600 text-white px-3 py-1 rounded text-xs font-bold animate-pulse">Monitoring Active</span>
-            </div>
-            <div id="violation-logs" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-h-[600px] overflow-y-auto pr-2">
-                <p class="text-gray-400 italic col-span-full">Waiting for exam data...</p>
-            </div>
-        </div>
+      captions: {
+        portalTitle: "NMCC 2027 • Admin & Staff Control Desk",
+        portalSubtitle: "VIDHIORA × LEGEX LEO • Payment Verification & Public Page Studio",
+        loginHeading: "Authorised Role Sign-In",
+        loginSubtext: "Sign in with Admin passcode (full public & registry control) or Staff passcode (payment verification).",
+        sandboxBannerText: "DEMO SANDBOX ACTIVE — Changes are simulated locally and will never affect live database entries."
+      },
 
-        <!-- Leaderboard -->
-        <div class="mb-8 border border-gray-700 p-6 rounded-lg bg-navy/50 shadow-md">
-            <div class="flex justify-between items-center mb-6">
-                <h3 class="text-xl font-bold text-gold">🏆 Candidate Leaderboard</h3>
-                <span class="bg-blue-600 text-white px-3 py-1 rounded text-xs font-bold">Real-time Ranking</span>
-            </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-xs text-gray-300">
-                    <thead>
-                        <tr class="border-b border-gray-700 text-gold">
-                            <th class="py-2 px-4">Rank</th>
-                            <th class="py-2 px-4">Candidate Name</th>
-                            <th class="py-2 px-4">University / Roll ID</th>
-                            <th class="py-2 px-4">Score</th>
-                            <th class="py-2 px-4">Submitted At</th>
-                        </tr>
-                    </thead>
-                    <tbody id="leaderboard-table-body">
-                        <tr><td colspan="5" class="py-4 text-center text-gray-500">Loading leaderboard rankings...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-<script>
-    let activeAdminSecret = "";
-    let pollingTimer = null;
-
-    const loginScreen = document.getElementById('admin-login-screen');
-    const dashboard = document.getElementById('admin-dashboard-content');
-    const errorEl = document.getElementById('login-error');
-
-    document.getElementById('password-login-btn').addEventListener('click', async () => {
-        const pass = document.getElementById('admin-password-input').value.trim();
-        if (!pass) return;
-
-        activeAdminSecret = pass;
-        const success = await fetchAdminData();
-        if (success) {
-            errorEl.classList.add('hidden');
-            loginScreen.classList.add('hidden');
-            dashboard.classList.remove('hidden');
-            pollingTimer = setInterval(fetchAdminData, 5000);
-        } else {
-            errorEl.classList.remove('hidden');
+      INITIAL_DEMO_TEAMS: [
+        {
+          registrationId: "NMCC27-DEMO-01",
+          teamName: "Chanakya Counsel Collective",
+          institutionName: "National University of Study and Research in Law, Ranchi",
+          institutionCity: "Ranchi, Jharkhand",
+          programmeType: "5-Year Integrated LL.B.",
+          captainEmail: "demo.captain1@lawschool.edu.in",
+          captainPhone: "+91 98001 11223",
+          speaker1: { name: "Aarav Sharma", year: "4th Year", email: "aarav@demo.in", phone: "+91 98001 11223" },
+          speaker2: { name: "Diya Verma", year: "4th Year", email: "diya@demo.in", phone: "+91 98001 11224" },
+          researcher: { name: "Kabir Singh", year: "3rd Year", email: "kabir@demo.in", phone: "+91 98001 11225" },
+          tierName: "Early Bird",
+          feePaid: "₹1,000",
+          feeAmount: 1000,
+          utrNumber: "409812345678",
+          paymentDate: "2027-01-16",
+          payerName: "Aarav Sharma",
+          status: "Payment Verification Pending",
+          screenshotUrl: "https://placehold.co/600x800/F4EFE6/5B1325?text=Sample+UPI+Receipt+UTR+409812345678",
+          createdAt: "2027-01-16T10:30:00.000Z"
+        },
+        {
+          registrationId: "NMCC27-DEMO-02",
+          teamName: "Veritas Law Chambers",
+          institutionName: "Faculty of Law, University of Delhi",
+          institutionCity: "New Delhi, Delhi",
+          programmeType: "3-Year LL.B.",
+          captainEmail: "demo.captain2@du.ac.in",
+          captainPhone: "+91 98002 44556",
+          speaker1: { name: "Meera Nair", year: "2nd Year", email: "meera@demo.in", phone: "+91 98002 44556" },
+          speaker2: { name: "Rohan Das", year: "2nd Year", email: "rohan@demo.in", phone: "+91 98002 44557" },
+          researcher: { name: "Ananya Roy", year: "1st Year", email: "ananya@demo.in", phone: "+91 98002 44558" },
+          tierName: "Early Bird",
+          feePaid: "₹1,000",
+          feeAmount: 1000,
+          utrNumber: "pay_NmccDemo998877",
+          paymentDate: "2027-01-17",
+          payerName: "Meera Nair",
+          status: "Payment Verified",
+          screenshotUrl: "https://placehold.co/600x800/F4EFE6/5B1325?text=Sample+Razorpay+Receipt+pay_NmccDemo998877",
+          createdAt: "2027-01-17T14:15:00.000Z"
         }
+      ]
+    };
+  </script>
+
+  <!-- HEADER -->
+  <header class="bg-burgundy text-ivory border-b border-gold/40 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+      <div>
+        <h1 id="adm-title" class="font-serif text-xl sm:text-2xl font-bold leading-tight"></h1>
+        <p id="adm-subtitle" class="text-xs text-ivory/75"></p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="role-badge" class="hidden px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-gold text-charcoal"></span>
+        <button id="logout-btn" type="button" class="hidden text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-lg bg-red-900/80 hover:bg-red-800 text-ivory transition">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- SANDBOX BANNER -->
+  <div id="sandbox-banner" class="hidden bg-amber-300 text-charcoal text-xs font-bold uppercase tracking-wider py-2.5 px-4 text-center border-b border-amber-500">
+    <span id="cfg-sandbox-text"></span>
+  </div>
+
+  <!-- LOGIN VIEW -->
+  <main id="login-view" class="flex-1 flex items-center justify-center p-4 sm:p-8">
+    <div class="max-w-md w-full rounded-2xl bg-cream border-2 border-gold/40 p-6 sm:p-8 shadow-lg space-y-6">
+      <div class="text-center space-y-1.5">
+        <span class="text-xs font-bold uppercase tracking-widest text-gold">Restricted Access</span>
+        <h2 id="cfg-login-heading" class="font-serif text-3xl font-bold text-charcoal"></h2>
+        <p id="cfg-login-sub" class="text-xs sm:text-sm text-charcoal/75"></p>
+      </div>
+
+      <form id="admin-login-form" class="space-y-4">
+        <div>
+          <label for="passcode-input" class="block text-xs font-bold uppercase tracking-wider text-charcoal mb-1.5">Admin or Staff Passcode</label>
+          <input
+            type="password"
+            id="passcode-input"
+            required
+            placeholder="Enter Admin or Staff Secret"
+            class="w-full px-4 py-3 rounded-lg bg-ivory border border-parchment focus:outline-none focus:border-burgundy"
+          />
+        </div>
+
+        <div id="login-error-box" class="hidden p-3 rounded-lg bg-red-50 border border-red-300 text-red-900 text-xs font-semibold"></div>
+
+        <button type="submit" id="login-submit-btn" class="w-full py-3.5 rounded-lg bg-burgundy hover:bg-burgundyDark text-ivory font-bold text-sm shadow-sm transition">
+          Sign In
+        </button>
+      </form>
+
+      <div class="pt-4 border-t border-parchment text-center space-y-2.5">
+        <p class="text-xs text-charcoal/70">Test payment verification locally with sample teams:</p>
+        <button type="button" id="open-sandbox-btn" class="w-full py-2.5 px-4 rounded-lg bg-ivory hover:bg-parchment/60 border border-gold text-burgundy font-bold text-xs uppercase tracking-wider transition">
+          Open Staff Demo Sandbox
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- DASHBOARD VIEW -->
+  <main id="dashboard-view" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+      <div class="p-5 rounded-xl bg-cream border border-parchment">
+        <p class="text-xs font-semibold uppercase tracking-wider text-charcoal/65">Total Active Teams</p>
+        <p id="kpi-total" class="font-serif text-3xl sm:text-4xl font-bold text-charcoal mt-1">0</p>
+      </div>
+      <div class="p-5 rounded-xl bg-cream border border-parchment">
+        <p class="text-xs font-semibold uppercase tracking-wider text-emerald-800">Payment Verified</p>
+        <p id="kpi-verified" class="font-serif text-3xl sm:text-4xl font-bold text-emerald-900 mt-1">0</p>
+      </div>
+      <div class="p-5 rounded-xl bg-cream border border-parchment">
+        <p class="text-xs font-semibold uppercase tracking-wider text-amber-800">Verification Pending</p>
+        <p id="kpi-pending" class="font-serif text-3xl sm:text-4xl font-bold text-amber-900 mt-1">0</p>
+      </div>
+      <div class="p-5 rounded-xl bg-cream border border-parchment">
+        <p class="text-xs font-semibold uppercase tracking-wider text-red-800">Rejected (Released)</p>
+        <p id="kpi-rejected" class="font-serif text-3xl sm:text-4xl font-bold text-red-900 mt-1">0</p>
+      </div>
+    </div>
+
+    <!-- ADMIN ONLY SECTION: SLOT GOVERNANCE + FULL PUBLIC PAGE STUDIO -->
+    <section id="super-admin-controls" class="hidden space-y-6">
+      <!-- Slot & Portal Governance -->
+      <div class="p-5 sm:p-6 rounded-2xl bg-cream border-2 border-gold/40 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-widest text-burgundy">Admin Full Access</span>
+          <h2 class="font-serif text-2xl font-bold text-charcoal">Registry Capacity &amp; Portal Controls</h2>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 w-full lg:w-auto">
+          <div class="flex items-center gap-2 bg-ivory px-3.5 py-2 rounded-lg border border-parchment">
+            <label for="last-slot-cap-input" class="text-xs font-semibold text-charcoal">Last Slot Cap:</label>
+            <input type="number" id="last-slot-cap-input" min="0" max="200" value="15" class="w-16 px-2 py-1 rounded bg-cream border border-parchment font-bold text-sm text-center" />
+            <button type="button" id="save-cap-btn" class="px-3 py-1 rounded bg-charcoal hover:bg-burgundy text-ivory text-xs font-semibold transition">Save</button>
+          </div>
+
+          <button type="button" id="toggle-reg-btn" class="px-4 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider border transition">
+            Registrations: OPEN
+          </button>
+
+          <button type="button" id="export-csv-btn" class="px-4 py-2.5 rounded-lg bg-burgundy hover:bg-burgundyDark text-ivory font-semibold text-xs uppercase tracking-wider transition">
+            Export CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Full Public Page Editor -->
+      <div class="p-6 rounded-2xl bg-cream border-2 border-gold/40 space-y-5">
+        <div class="border-b border-parchment pb-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-widest text-burgundy">Live Public Page Studio</span>
+            <h2 class="font-serif text-2xl font-bold text-charcoal">Edit Every Public Page Caption, Bio &amp; UPI Detail</h2>
+          </div>
+          <button type="button" id="save-public-config-btn" class="px-5 py-2.5 rounded-lg bg-burgundy hover:bg-burgundyDark text-ivory font-bold text-xs uppercase tracking-wider transition">
+            Publish Public Page Changes
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">Top Announcement Bar</label>
+            <input type="text" id="pub-announcementBar" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">Hero Title</label>
+            <input type="text" id="pub-heroTitle" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">Hero Tagline</label>
+            <input type="text" id="pub-tagline" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">Hero Description</label>
+            <textarea id="pub-heroDescription" rows="2" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">About Heading</label>
+            <input type="text" id="pub-aboutHeading" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">Registration Form Heading</label>
+            <input type="text" id="pub-formHeading" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">About Paragraph 1</label>
+            <textarea id="pub-aboutParagraph1" rows="2" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">VIDHIORA Bio</label>
+            <textarea id="pub-vidhioraBio" rows="2" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">LEGEX LEO Bio</label>
+            <textarea id="pub-legexBio" rows="2" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment"></textarea>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">Official UPI ID</label>
+            <input type="text" id="pub-upiId" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment font-mono" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">UPI Payee Name</label>
+            <input type="text" id="pub-payeeName" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold uppercase text-charcoal mb-1">Footer Tagline</label>
+            <input type="text" id="pub-footerTagline" class="w-full px-3.5 py-2.5 rounded-lg bg-ivory border border-parchment" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAYMENT VERIFICATION TABLE (Available to both Admin & Staff) -->
+    <div class="space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <input
+          type="text"
+          id="search-teams-input"
+          placeholder="Search by NMCC27 ID, Team Name, Institution, or UTR..."
+          class="flex-1 px-4 py-3 rounded-xl bg-cream border border-parchment focus:outline-none focus:border-burgundy text-sm"
+        />
+        <div class="flex gap-2">
+          <select id="filter-status-select" class="px-4 py-3 rounded-xl bg-cream border border-parchment text-sm font-medium focus:outline-none focus:border-burgundy">
+            <option value="ALL">All Statuses</option>
+            <option value="Payment Verification Pending">Pending Only</option>
+            <option value="Payment Verified">Verified Only</option>
+            <option value="Payment Rejected">Rejected Only</option>
+          </select>
+          <button type="button" id="refresh-data-btn" class="px-4 py-3 rounded-xl bg-charcoal hover:bg-burgundy text-ivory text-sm font-semibold transition">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-cream border border-parchment overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-burgundy text-ivory text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4">Reg ID</th>
+                <th class="py-3.5 px-4">Team &amp; Institution</th>
+                <th class="py-3.5 px-4">Tier &amp; Fee</th>
+                <th class="py-3.5 px-4">UTR / Ref &amp; Payer</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4 text-right">Verify Payment</th>
+              </tr>
+            </thead>
+            <tbody id="registrations-tbody" class="divide-y divide-parchment text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- RECEIPT & TEAM INSPECTION MODAL -->
+  <div id="inspect-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-charcoal/75 backdrop-blur-xs">
+    <div class="bg-ivory border-2 border-gold/50 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-6 py-4 bg-burgundy text-ivory flex items-center justify-between">
+        <div>
+          <span id="insp-reg-id" class="font-mono text-xs text-gold font-bold"></span>
+          <h3 id="insp-team-name" class="font-serif text-2xl font-bold"></h3>
+        </div>
+        <button type="button" onclick="closeInspectModal()" class="text-ivory/80 hover:text-ivory text-xl font-bold px-2">✕</button>
+      </div>
+
+      <div class="p-6 overflow-y-auto grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div class="md:col-span-5 bg-cream p-3 rounded-xl border border-parchment flex flex-col items-center justify-center">
+          <img id="insp-screenshot" src="" alt="Payment Proof Screenshot" class="max-h-96 w-auto object-contain rounded-lg border border-parchment" />
+          <a id="insp-screenshot-link" href="#" target="_blank" rel="noopener noreferrer" class="mt-2.5 text-xs font-bold text-burgundy underline">
+            Open Full Receipt in New Tab ↗
+          </a>
+        </div>
+
+        <div class="md:col-span-7 space-y-4 text-sm">
+          <div class="p-4 rounded-xl bg-cream border border-parchment space-y-1.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-gold">Payment Telemetry</p>
+            <p><strong>UTR / Reference:</strong> <span id="insp-utr" class="font-mono font-bold text-burgundy"></span></p>
+            <p><strong>Tier &amp; Amount:</strong> <span id="insp-tier-fee"></span></p>
+            <p><strong>Payer Name:</strong> <span id="insp-payer"></span> • <strong>Date:</strong> <span id="insp-pay-date"></span></p>
+            <p><strong>Current Status:</strong> <span id="insp-status" class="font-bold"></span></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-cream border border-parchment space-y-1.5">
+            <p class="text-xs font-bold uppercase tracking-wider text-gold">Institution &amp; Captain</p>
+            <p id="insp-inst" class="font-semibold"></p>
+            <p id="insp-captain" class="text-xs text-charcoal/80"></p>
+          </div>
+
+          <div class="p-4 rounded-xl bg-cream border border-parchment space-y-1.5 text-xs">
+            <p class="text-xs font-bold uppercase tracking-wider text-gold">3-Member Roster</p>
+            <p id="insp-s1"></p>
+            <p id="insp-s2"></p>
+            <p id="insp-r"></p>
+          </div>
+
+          <div class="pt-2 flex flex-wrap gap-3">
+            <button type="button" id="approve-btn" class="flex-1 py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-ivory font-bold text-sm transition">
+              ✓ Approve (Payment Verified)
+            </button>
+            <button type="button" id="reject-btn" class="flex-1 py-3 px-4 rounded-xl bg-red-700 hover:bg-red-800 text-ivory font-bold text-sm transition">
+              ✕ Reject (Release Slot)
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let sessionState = {
+      mode: null, // 'super_admin' | 'staff_verifier' | 'sandbox'
+      passcode: "",
+      teams: [],
+      lastSlotCap: ADMIN_CONFIG.tierCapacities.defaultLastSlot,
+      registrationsOpen: true,
+      publicConfig: null,
+      selectedTeamId: null
+    };
+
+    document.getElementById('adm-title').textContent = ADMIN_CONFIG.captions.portalTitle;
+    document.getElementById('adm-subtitle').textContent = ADMIN_CONFIG.captions.portalSubtitle;
+    document.getElementById('cfg-login-heading').textContent = ADMIN_CONFIG.captions.loginHeading;
+    document.getElementById('cfg-login-sub').textContent = ADMIN_CONFIG.captions.loginSubtext;
+    document.getElementById('cfg-sandbox-text').textContent = ADMIN_CONFIG.captions.sandboxBannerText;
+
+    function populatePublicConfigEditor(cfg) {
+      if (!cfg) return;
+      const cap = cfg.captions || {};
+      const upi = cfg.upi || {};
+      document.getElementById('pub-announcementBar').value = cap.announcementBar || '';
+      document.getElementById('pub-heroTitle').value = cap.heroTitle || '';
+      document.getElementById('pub-tagline').value = cap.tagline || '';
+      document.getElementById('pub-heroDescription').value = cap.heroDescription || '';
+      document.getElementById('pub-aboutHeading').value = cap.aboutHeading || '';
+      document.getElementById('pub-aboutParagraph1').value = cap.aboutParagraph1 || '';
+      document.getElementById('pub-vidhioraBio').value = cap.vidhioraBio || '';
+      document.getElementById('pub-legexBio').value = cap.legexBio || '';
+      document.getElementById('pub-formHeading').value = cap.formHeading || '';
+      document.getElementById('pub-footerTagline').value = cap.footerTagline || '';
+      document.getElementById('pub-upiId').value = upi.upiId || '';
+      document.getElementById('pub-payeeName').value = upi.payeeName || '';
+    }
+
+    document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const passcode = document.getElementById('passcode-input').value.trim();
+      const errBox = document.getElementById('login-error-box');
+      const btn = document.getElementById('login-submit-btn');
+      errBox.classList.add('hidden');
+
+      const apiUrl = ADMIN_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      if (!apiUrl) {
+        errBox.textContent = 'Set apiUrl in ADMIN_CONFIG to connect to the backend, or click "Open Staff Demo Sandbox" below.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Signing In...';
+
+      try {
+        const res = await fetch(`${apiUrl}/api/nmcc`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'verifyAdmin', passcode })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.message || 'Invalid Admin or Staff passcode.');
+        }
+
+        sessionState.mode = data.role; // 'super_admin' | 'staff_verifier'
+        sessionState.passcode = passcode;
+        enterDashboard();
+        await loadDashboardData();
+      } catch (err) {
+        errBox.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Sign In';
+      }
     });
+
+    document.getElementById('open-sandbox-btn').addEventListener('click', () => {
+      sessionState.mode = 'sandbox';
+      sessionState.passcode = '';
+      sessionState.teams = JSON.parse(JSON.stringify(ADMIN_CONFIG.INITIAL_DEMO_TEAMS));
+      enterDashboard();
+      renderDashboard();
+    });
+
+    function enterDashboard() {
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('dashboard-view').classList.remove('hidden');
+      document.getElementById('logout-btn').classList.remove('hidden');
+
+      const roleBadge = document.getElementById('role-badge');
+      roleBadge.classList.remove('hidden');
+
+      const superControls = document.getElementById('super-admin-controls');
+      const sandboxBanner = document.getElementById('sandbox-banner');
+
+      if (sessionState.mode === 'super_admin') {
+        roleBadge.textContent = 'Admin (Full Access)';
+        superControls.classList.remove('hidden');
+        sandboxBanner.classList.add('hidden');
+      } else if (sessionState.mode === 'staff_verifier') {
+        roleBadge.textContent = 'Staff (Payment Verification)';
+        superControls.classList.add('hidden');
+        sandboxBanner.classList.add('hidden');
+      } else {
+        roleBadge.textContent = 'Staff Demo Sandbox';
+        superControls.classList.add('hidden');
+        sandboxBanner.classList.remove('hidden');
+      }
+    }
 
     document.getElementById('logout-btn').addEventListener('click', () => {
-        if (pollingTimer) clearInterval(pollingTimer);
-        activeAdminSecret = "";
-        dashboard.classList.add('hidden');
-        loginScreen.classList.remove('hidden');
+      sessionState = { mode: null, passcode: "", teams: [], lastSlotCap: 15, registrationsOpen: true, publicConfig: null, selectedTeamId: null };
+      document.getElementById('passcode-input').value = '';
+      document.getElementById('dashboard-view').classList.add('hidden');
+      document.getElementById('login-view').classList.remove('hidden');
+      document.getElementById('logout-btn').classList.add('hidden');
+      document.getElementById('role-badge').classList.add('hidden');
+      document.getElementById('sandbox-banner').classList.add('hidden');
     });
 
-    async function fetchAdminData() {
-        try {
-            const res = await fetch('/api/admin', {
-                headers: { 'x-admin-secret': activeAdminSecret }
-            });
-            if (!res.ok) return false;
-            
-            const data = await res.json();
-            renderLeaderboard(data.results);
-            renderViolations(data.violations);
-            return true;
-        } catch (e) {
-            console.error("Authentication failed", e);
-            return false;
+    async function loadDashboardData() {
+      if (sessionState.mode === 'sandbox') {
+        renderDashboard();
+        return;
+      }
+
+      const apiUrl = ADMIN_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      const res = await fetch(`${apiUrl}/api/nmcc`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'getRegistrations', passcode: sessionState.passcode })
+      });
+      const data = await res.json();
+      if (data.success) {
+        sessionState.teams = data.registrations || [];
+        sessionState.lastSlotCap = data.lastSlotCap ?? 15;
+        sessionState.registrationsOpen = data.registrationsOpen !== false;
+        sessionState.publicConfig = data.publicConfig || null;
+        if (sessionState.mode === 'super_admin' && sessionState.publicConfig) {
+          populatePublicConfigEditor(sessionState.publicConfig);
         }
+        renderDashboard();
+      }
     }
 
-    function renderLeaderboard(results) {
-        const tbody = document.getElementById('leaderboard-table-body');
-        if (!results || results.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="5" class="py-4 text-center text-gray-400">No submissions recorded yet.</td></tr>`;
-            return;
-        }
-        
-        tbody.innerHTML = "";
-        results.forEach((data, index) => {
-            const rank = index + 1;
-            const timeStr = new Date(data.timestamp).toLocaleTimeString();
-            let rankBadge = `<span class="font-bold text-gray-400">#${rank}</span>`;
-            if (rank === 1) rankBadge = `<span class="bg-yellow-500/20 text-yellow-400 px-2 py-0.5 rounded font-bold">🥇 1st</span>`;
-            
-            tbody.innerHTML += `
-                <tr class="border-b border-gray-800 hover:bg-gray-800/50">
-                    <td class="py-3 px-4">${rankBadge}</td>
-                    <td class="py-3 px-4 font-semibold text-white">${data.name || 'N/A'}</td>
-                    <td class="py-3 px-4 font-mono text-gray-300">${data.email || 'N/A'}</td>
-                    <td class="py-3 px-4 text-gold font-bold text-sm">${data.score} / ${data.total || 100}</td>
-                    <td class="py-3 px-4 text-gray-400">${timeStr}</td>
-                </tr>
-            `;
-        });
+    function renderDashboard() {
+      const teams = sessionState.teams;
+      const nonRejected = teams.filter(t => t.status !== 'Payment Rejected').length;
+      const verified = teams.filter(t => t.status === 'Payment Verified').length;
+      const pending = teams.filter(t => t.status === 'Payment Verification Pending').length;
+      const rejected = teams.filter(t => t.status === 'Payment Rejected').length;
+
+      document.getElementById('kpi-total').textContent = nonRejected;
+      document.getElementById('kpi-verified').textContent = verified;
+      document.getElementById('kpi-pending').textContent = pending;
+      document.getElementById('kpi-rejected').textContent = rejected;
+
+      document.getElementById('last-slot-cap-input').value = sessionState.lastSlotCap;
+      const toggleBtn = document.getElementById('toggle-reg-btn');
+      if (sessionState.registrationsOpen) {
+        toggleBtn.textContent = 'Registrations: OPEN';
+        toggleBtn.className = 'px-4 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider border bg-emerald-100 text-emerald-900 border-emerald-300';
+      } else {
+        toggleBtn.textContent = 'Registrations: CLOSED';
+        toggleBtn.className = 'px-4 py-2.5 rounded-lg font-bold text-xs uppercase tracking-wider border bg-red-100 text-red-900 border-red-300';
+      }
+
+      const q = document.getElementById('search-teams-input').value.trim().toLowerCase();
+      const statusFilter = document.getElementById('filter-status-select').value;
+
+      const filtered = teams.filter(t => {
+        const matchesStatus = statusFilter === 'ALL' || t.status === statusFilter;
+        const matchesQuery = !q ||
+          t.registrationId.toLowerCase().includes(q) ||
+          t.teamName.toLowerCase().includes(q) ||
+          t.institutionName.toLowerCase().includes(q) ||
+          t.utrNumber.toLowerCase().includes(q);
+        return matchesStatus && matchesQuery;
+      });
+
+      const tbody = document.getElementById('registrations-tbody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-charcoal/60">No matching registration records found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(t => {
+        let badge = 'bg-amber-100 text-amber-900';
+        if (t.status === 'Payment Verified') badge = 'bg-emerald-100 text-emerald-900';
+        if (t.status === 'Payment Rejected') badge = 'bg-red-100 text-red-900';
+
+        return `
+          <tr class="hover:bg-ivory/70 transition">
+            <td class="py-3.5 px-4 font-mono font-bold text-burgundy whitespace-nowrap">${t.registrationId}</td>
+            <td class="py-3.5 px-4">
+              <p class="font-bold text-charcoal">${t.teamName}</p>
+              <p class="text-xs text-charcoal/70">${t.institutionName}</p>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="font-semibold">${t.tierName}</span>
+              <span class="block text-xs text-charcoal/70">${t.feePaid}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-mono text-xs font-bold text-charcoal">${t.utrNumber}</span>
+              <span class="block text-xs text-charcoal/70">${t.payerName}</span>
+            </td>
+            <td class="py-3.5 px-4 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badge}">${t.status}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right whitespace-nowrap">
+              <button type="button" onclick="openInspectModal('${t.registrationId}')" class="px-3.5 py-1.5 rounded-lg bg-burgundy hover:bg-burgundyDark text-ivory text-xs font-semibold transition">
+                Inspect &amp; Verify
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
     }
 
-    function renderViolations(violations) {
-        const container = document.getElementById('violation-logs');
-        if (!violations || violations.length === 0) {
-            container.innerHTML = '<p class="text-green-400 font-bold col-span-full">✅ No cheating violations recorded yet.</p>';
-            return;
-        }
-        
-        container.innerHTML = '';
-        violations.forEach(data => {
-            const time = new Date(data.timestamp).toLocaleTimeString();
-            container.innerHTML += `
-                <div class="bg-panel border border-red-600/50 rounded-lg p-4 shadow-lg flex flex-col">
-                    <div class="relative mb-4">
-                        <img src="${data.snapshotUrl}" class="w-full h-48 object-cover rounded border border-gray-600">
-                        <span class="absolute top-2 right-2 bg-black bg-opacity-75 text-red-500 text-xs font-bold px-2 py-1 rounded">${time}</span>
-                    </div>
-                    <h3 class="text-red-400 font-bold text-base leading-tight mb-3">${data.violation}</h3>
-                    <div class="mt-auto bg-navy p-3 rounded border border-gray-700">
-                        <p class="text-gray-400 text-xs mb-1 uppercase tracking-wider">Candidate ID</p>
-                        <p class="font-mono text-white text-sm font-bold truncate">${data.email}</p>
-                    </div>
-                </div>
-            `;
-        });
+    function openInspectModal(regId) {
+      const team = sessionState.teams.find(t => t.registrationId === regId);
+      if (!team) return;
+      sessionState.selectedTeamId = regId;
+
+      document.getElementById('insp-reg-id').textContent = team.registrationId;
+      document.getElementById('insp-team-name').textContent = team.teamName;
+      document.getElementById('insp-screenshot').src = team.screenshotUrl || '';
+      document.getElementById('insp-screenshot-link').href = team.screenshotUrl || '#';
+      document.getElementById('insp-utr').textContent = team.utrNumber;
+      document.getElementById('insp-tier-fee').textContent = `${team.tierName} (${team.feePaid})`;
+      document.getElementById('insp-payer').textContent = team.payerName;
+      document.getElementById('insp-pay-date').textContent = team.paymentDate;
+      document.getElementById('insp-status').textContent = team.status;
+      document.getElementById('insp-inst').textContent = `${team.institutionName} (${team.institutionCity}) • ${team.programmeType}`;
+      document.getElementById('insp-captain').textContent = `Captain Email: ${team.captainEmail} | WhatsApp: ${team.captainPhone}`;
+      document.getElementById('insp-s1').textContent = `Speaker 1: ${team.speaker1.name} (${team.speaker1.year}) — ${team.speaker1.email}`;
+      document.getElementById('insp-s2').textContent = `Speaker 2: ${team.speaker2.name} (${team.speaker2.year}) — ${team.speaker2.email}`;
+      document.getElementById('insp-r').textContent = `Researcher: ${team.researcher.name} (${team.researcher.year}) — ${team.researcher.email}`;
+
+      const modal = document.getElementById('inspect-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     }
-</script>
+
+    function closeInspectModal() {
+      const modal = document.getElementById('inspect-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function handleStatusUpdate(newStatus) {
+      const regId = sessionState.selectedTeamId;
+      if (!regId) return;
+
+      if (sessionState.mode === 'sandbox') {
+        const idx = sessionState.teams.findIndex(t => t.registrationId === regId);
+        if (idx !== -1) sessionState.teams[idx].status = newStatus;
+        closeInspectModal();
+        renderDashboard();
+        return;
+      }
+
+      const apiUrl = ADMIN_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      const approveBtn = document.getElementById('approve-btn');
+      const rejectBtn = document.getElementById('reject-btn');
+      approveBtn.disabled = true;
+      rejectBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${apiUrl}/api/nmcc`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'updateStatus',
+            passcode: sessionState.passcode,
+            registrationId: regId,
+            status: newStatus
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) throw new Error(data.message || 'Status update failed.');
+        closeInspectModal();
+        await loadDashboardData();
+      } catch (err) {
+        alert(err.message);
+      } finally {
+        approveBtn.disabled = false;
+        rejectBtn.disabled = false;
+      }
+    }
+
+    document.getElementById('approve-btn').addEventListener('click', () => handleStatusUpdate('Payment Verified'));
+    document.getElementById('reject-btn').addEventListener('click', () => handleStatusUpdate('Payment Rejected'));
+
+    document.getElementById('save-cap-btn').addEventListener('click', async () => {
+      if (sessionState.mode !== 'super_admin') return;
+      const newCap = Number(document.getElementById('last-slot-cap-input').value);
+      const apiUrl = ADMIN_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      const res = await fetch(`${apiUrl}/api/nmcc`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'updateSettings',
+          passcode: sessionState.passcode,
+          lastSlotCap: newCap
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        await loadDashboardData();
+        alert('Last Slot capacity updated.');
+      }
+    });
+
+    document.getElementById('toggle-reg-btn').addEventListener('click', async () => {
+      if (sessionState.mode !== 'super_admin') return;
+      const nextState = !sessionState.registrationsOpen;
+      const apiUrl = ADMIN_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      const res = await fetch(`${apiUrl}/api/nmcc`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'updateSettings',
+          passcode: sessionState.passcode,
+          registrationsOpen: nextState
+        })
+      });
+      const data = await res.json();
+      if (data.success) await loadDashboardData();
+    });
+
+    document.getElementById('save-public-config-btn').addEventListener('click', async () => {
+      if (sessionState.mode !== 'super_admin') return;
+      const publicConfig = {
+        captions: {
+          announcementBar: document.getElementById('pub-announcementBar').value.trim(),
+          heroTitle: document.getElementById('pub-heroTitle').value.trim(),
+          tagline: document.getElementById('pub-tagline').value.trim(),
+          heroDescription: document.getElementById('pub-heroDescription').value.trim(),
+          aboutHeading: document.getElementById('pub-aboutHeading').value.trim(),
+          aboutParagraph1: document.getElementById('pub-aboutParagraph1').value.trim(),
+          vidhioraBio: document.getElementById('pub-vidhioraBio').value.trim(),
+          legexBio: document.getElementById('pub-legexBio').value.trim(),
+          formHeading: document.getElementById('pub-formHeading').value.trim(),
+          footerTagline: document.getElementById('pub-footerTagline').value.trim()
+        },
+        upi: {
+          upiId: document.getElementById('pub-upiId').value.trim(),
+          payeeName: document.getElementById('pub-payeeName').value.trim()
+        }
+      };
+
+      const apiUrl = ADMIN_CONFIG.apiUrl.trim().replace(/\/$/, '');
+      const res = await fetch(`${apiUrl}/api/nmcc`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'updateSettings',
+          passcode: sessionState.passcode,
+          publicConfig
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        sessionState.publicConfig = data.publicConfig;
+        alert('Public page changes published live.');
+      } else {
+        alert(data.message || 'Failed to save public page changes.');
+      }
+    });
+
+    document.getElementById('export-csv-btn').addEventListener('click', () => {
+      if (sessionState.mode !== 'super_admin') return;
+      const headers = [
+        'Registration ID', 'Status', 'Tier', 'Fee Paid', 'UTR Number', 'Payment Date', 'Payer Name',
+        'Team Name', 'Institution', 'City', 'Programme', 'Captain Email', 'Captain Phone',
+        'Speaker 1', 'Speaker 2', 'Researcher', 'Screenshot URL', 'Submitted At'
+      ];
+      const rows = sessionState.teams.map(t => [
+        t.registrationId, t.status, t.tierName, t.feePaid, t.utrNumber, t.paymentDate, t.payerName,
+        t.teamName, t.institutionName, t.institutionCity, t.programmeType, t.captainEmail, t.captainPhone,
+        t.speaker1?.name, t.speaker2?.name, t.researcher?.name, t.screenshotUrl, t.createdAt
+      ].map(v => `"${String(v || '').replace(/"/g, '""')}"`).join(','));
+
+      const csvContent = 'data:text/csv;charset=utf-8,' + [headers.join(','), ...rows].join('\n');
+      const link = document.createElement('a');
+      link.setAttribute('href', encodeURI(csvContent));
+      link.setAttribute('download', `NMCC_2027_Registrations_${new Date().toISOString().slice(0,10)}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    });
+
+    document.getElementById('search-teams-input').addEventListener('input', renderDashboard);
+    document.getElementById('filter-status-select').addEventListener('change', renderDashboard);
+    document.getElementById('refresh-data-btn').addEventListener('click', loadDashboardData);
+  </script>
 </body>
 </html>
