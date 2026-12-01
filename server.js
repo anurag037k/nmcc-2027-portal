@@ -6,6 +6,7 @@
  */
 
 require('dotenv').config();
+const path = require('path');
 const express = require('express');
 const mongoose = require('mongoose');
 const cors = require('cors');
@@ -52,6 +53,7 @@ const BACKEND_CAPTIONS = {
 };
 
 const ALLOWED_ORIGINS = [
+  'https://nmcc-2027-portal.onrender.com',
   'https://dhikrit.tech',
   'https://www.dhikrit.tech',
   'https://anurag037k.github.io',
@@ -63,7 +65,13 @@ const app = express();
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || ALLOWED_ORIGINS.includes(origin)) {
+      if (
+        !origin ||
+        ALLOWED_ORIGINS.includes(origin) ||
+        origin.endsWith('.onrender.com') ||
+        origin.endsWith('.netlify.app') ||
+        origin.endsWith('.vercel.app')
+      ) {
         return callback(null, true);
       }
       return callback(new Error('Not allowed by CORS'));
@@ -72,10 +80,17 @@ app.use(
 );
 app.use(express.json({ limit: '10mb' }));
 
-mongoose
-  .connect(process.env.MONGODB_URI)
-  .then(() => console.log('Connected to MongoDB Atlas'))
-  .catch((err) => console.error('MongoDB connection error:', err));
+// Serve static frontend files and QR images (qr-1000.jpeg, qr-1200.jpeg, qr-1400.jpeg)
+app.use(express.static(__dirname));
+
+if (process.env.MONGODB_URI) {
+  mongoose
+    .connect(process.env.MONGODB_URI)
+    .then(() => console.log('Connected to MongoDB Atlas'))
+    .catch((err) => console.error('MongoDB connection error:', err));
+} else {
+  console.warn('MONGODB_URI is not set yet. Configure it in Render Environment Variables.');
+}
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -187,11 +202,11 @@ function authenticateRole(passcode) {
 }
 
 app.get('/', (req, res) => {
-  res.status(200).json({
-    service: 'NMCC 2027 API Server',
-    status: 'running',
-    health: '/health'
-  });
+  res.sendFile(path.join(__dirname, 'index.html'));
+});
+
+app.get('/admin', (req, res) => {
+  res.sendFile(path.join(__dirname, 'admin.html'));
 });
 
 app.get('/health', (req, res) => {
@@ -202,7 +217,6 @@ app.post('/api/nmcc', async (req, res) => {
   try {
     const { action } = req.body;
 
-    // 1. PUBLIC SUMMARY + DYNAMIC PUBLIC CONFIG
     if (action === 'getPublicSummary') {
       const settings = await getGlobalSettings();
       const activeCount = await Registration.countDocuments({
@@ -217,7 +231,6 @@ app.post('/api/nmcc', async (req, res) => {
       });
     }
 
-    // 2. PUBLIC STATUS TRACKER
     if (action === 'trackStatus') {
       const regId = String(req.body.registrationId || '').trim().toUpperCase();
       if (!regId) {
@@ -232,7 +245,6 @@ app.post('/api/nmcc', async (req, res) => {
       return res.status(200).json({ success: true, registration: reg });
     }
 
-    // 3. VERIFY ADMIN OR STAFF PASSCODE
     if (action === 'verifyAdmin') {
       const role = authenticateRole(req.body.passcode);
       if (!role) {
@@ -241,7 +253,6 @@ app.post('/api/nmcc', async (req, res) => {
       return res.status(200).json({ success: true, role });
     }
 
-    // 4. GET ALL REGISTRATIONS (Admin & Staff)
     if (action === 'getRegistrations') {
       const role = authenticateRole(req.body.passcode);
       if (!role) {
@@ -259,7 +270,6 @@ app.post('/api/nmcc', async (req, res) => {
       });
     }
 
-    // 5. UPDATE PAYMENT VERIFICATION STATUS (Admin & Staff)
     if (action === 'updateStatus') {
       const role = authenticateRole(req.body.passcode);
       if (!role) {
@@ -289,7 +299,6 @@ app.post('/api/nmcc', async (req, res) => {
       return res.status(200).json({ success: true, registration: updated });
     }
 
-    // 6. UPDATE SETTINGS & FULL PUBLIC PAGE CONFIG (Admin Only)
     if (action === 'updateSettings') {
       const role = authenticateRole(req.body.passcode);
       if (role !== 'super_admin') {
@@ -324,7 +333,6 @@ app.post('/api/nmcc', async (req, res) => {
       });
     }
 
-    // 7. NEW TEAM REGISTRATION
     const {
       institutionName,
       institutionCity,
