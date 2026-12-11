@@ -53,7 +53,7 @@ const BACKEND_CAPTIONS = {
 };
 
 const ALLOWED_ORIGINS = [
-  'https://nmcc-2027-portal.onrender.com',
+  'https://nmcc-2027-portal-gb23.onrender.com/',
   'https://dhikrit.tech',
   'https://www.dhikrit.tech',
   'https://anurag037k.github.io',
